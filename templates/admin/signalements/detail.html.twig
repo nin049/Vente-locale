@@ -3,6 +3,7 @@
 {% block title %}Détail du signalement #{{ signale.id }} - Administration{% endblock %}
 
 {% block admin_content %}
+<<<<<<< HEAD
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
     <h1 class="mb-2 mb-md-0">Détail du signalement #{{ signale.id }}</h1>
     <div>
@@ -10,24 +11,44 @@
             <i class="fas fa-arrow-left me-1"></i>
             <span class="d-none d-md-inline">Retour à la liste</span>
             <span class="d-md-none">Retour</span>
+=======
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Détail du signalement #{{ signale.id }}</h1>
+    <div>
+        <a href="{{ path('admin_signalements') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i>Retour à la liste
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
         </a>
     </div>
 </div>
 
 <div class="row">
     <!-- Informations du signalement -->
+<<<<<<< HEAD
     <div class="col-12 col-xl-8 order-2 order-xl-1">
+=======
+    <div class="col-lg-8">
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
         <div class="card mb-4">
             <div class="card-header">
                 <h5 class="mb-0">Informations du signalement</h5>
             </div>
             <div class="card-body">
+<<<<<<< HEAD
                 <div class="row g-3">
                     <div class="col-12 col-sm-6">
                         <strong>Date du signalement :</strong><br>
                         {{ signale.dateSignalement|date('d/m/Y à H:i') }}
                     </div>
                     <div class="col-12 col-sm-6">
+=======
+                <div class="row">
+                    <div class="col-md-6">
+                        <strong>Date du signalement :</strong><br>
+                        {{ signale.dateSignalement|date('d/m/Y à H:i') }}
+                    </div>
+                    <div class="col-md-6">
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
                         <strong>Statut :</strong><br>
                         <span class="badge bg-{{ signale.statutCssClass }} fs-6">
                             {{ signale.statutFormate }}
@@ -37,8 +58,13 @@
                 
                 <hr>
                 
+<<<<<<< HEAD
                 <div class="row g-3">
                     <div class="col-12 col-sm-6">
+=======
+                <div class="row">
+                    <div class="col-md-6">
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
                         <strong>Nature du signalement :</strong><br>
                         {% if signale.signalement %}
                             <span class="badge bg-secondary fs-6">{{ signale.signalement.natureSignalement }}</span>
@@ -46,7 +72,11 @@
                             <em class="text-muted">Non spécifiée</em>
                         {% endif %}
                     </div>
+<<<<<<< HEAD
                     <div class="col-12 col-sm-6">
+=======
+                    <div class="col-md-6">
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
                         <strong>Signalé par :</strong><br>
                         {% if signale.signalePar %}
                             {{ signale.signalePar.prenom }} {{ signale.signalePar.nom }}<br>
@@ -69,12 +99,21 @@
                 
                 {% if signale.dateTraitement %}
                 <hr>
+<<<<<<< HEAD
                 <div class="row g-3">
                     <div class="col-12 col-sm-6">
                         <strong>Date de traitement :</strong><br>
                         {{ signale.dateTraitement|date('d/m/Y à H:i') }}
                     </div>
                     <div class="col-12 col-sm-6">
+=======
+                <div class="row">
+                    <div class="col-md-6">
+                        <strong>Date de traitement :</strong><br>
+                        {{ signale.dateTraitement|date('d/m/Y à H:i') }}
+                    </div>
+                    <div class="col-md-6">
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
                         <strong>Traité par :</strong><br>
                         {% if signale.traitePar %}
                             {{ signale.traitePar.prenom }} {{ signale.traitePar.nom }}
@@ -103,6 +142,7 @@
                 <h5 class="mb-0">Produit signalé</h5>
             </div>
             <div class="card-body">
+<<<<<<< HEAD
                 <div class="row g-3">
                     <div class="col-12 col-lg-8">
                         <h6>{{ signale.produit.nom }}</h6>
@@ -114,6 +154,19 @@
                             </div>
                             <div class="col-6 col-sm-8">
                                 <strong>Vendeur :</strong><br>
+=======
+                <div class="row">
+                    <div class="col-md-8">
+                        <h6>{{ signale.produit.nom }}</h6>
+                        <p class="text-muted">{{ signale.produit.description|slice(0, 200) }}{% if signale.produit.description|length > 200 %}...{% endif %}</p>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Prix :</strong> {{ signale.produit.prixInitial }} €
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Vendeur :</strong>
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
                                 {% if signale.produit.proprietaire %}
                                     {{ signale.produit.proprietaire.prenom }} {{ signale.produit.proprietaire.nom }}
                                 {% else %}
@@ -122,6 +175,7 @@
                             </div>
                         </div>
                     </div>
+<<<<<<< HEAD
                     <div class="col-12 col-lg-4">
                         <div class="d-flex flex-column gap-2">
                             <a href="{{ path('app_annonce_details', {id: signale.produit.id}) }}" 
@@ -137,6 +191,20 @@
                             </button>
                             {% endif %}
                         </div>
+=======
+                    <div class="col-md-4 text-end">
+                        <a href="{{ path('app_annonce_details', {id: signale.produit.id}) }}" 
+                           class="btn btn-outline-info mb-2" target="_blank">
+                            <i class="fas fa-external-link-alt me-1"></i>Voir l'annonce
+                        </a>
+                        <br>
+                        {% if signale.isEnAttente %}
+                        <button type="button" class="btn btn-danger btn-sm" 
+                                data-bs-toggle="modal" data-bs-target="#modal-supprimer-produit">
+                            <i class="fas fa-trash me-1"></i>Supprimer le produit
+                        </button>
+                        {% endif %}
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
                     </div>
                 </div>
             </div>
@@ -153,9 +221,15 @@
     </div>
 
     <!-- Actions -->
+<<<<<<< HEAD
     <div class="col-12 col-xl-4 order-1 order-xl-2">
         {% if signale.isEnAttente %}
         <div class="card mb-4 mb-xl-0">
+=======
+    <div class="col-lg-4">
+        {% if signale.isEnAttente %}
+        <div class="card">
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
             <div class="card-header">
                 <h5 class="mb-0">Actions</h5>
             </div>
@@ -184,7 +258,11 @@
             </div>
         </div>
         {% else %}
+<<<<<<< HEAD
         <div class="card mb-4 mb-xl-0">
+=======
+        <div class="card">
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
             <div class="card-body text-center">
                 <i class="fas fa-check-circle text-{{ signale.isTraite ? 'success' : 'warning' }} fa-3x mb-3"></i>
                 <h5>Signalement {{ signale.statutFormate|lower }}</h5>
@@ -201,7 +279,11 @@
 <!-- Modal de suppression du produit -->
 {% if signale.isEnAttente and signale.produit %}
 <div class="modal fade" id="modal-supprimer-produit" tabindex="-1">
+<<<<<<< HEAD
     <div class="modal-dialog modal-dialog-centered">
+=======
+    <div class="modal-dialog">
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Supprimer le produit</h5>

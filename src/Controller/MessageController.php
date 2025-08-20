@@ -143,8 +143,11 @@ final class MessageController extends AbstractController
         $data = json_decode($request->getContent(), true);
         $conversationId = $data['conversationId'] ?? null;
         $contenu = trim($data['contenu'] ?? '');
+<<<<<<< HEAD
         $type = $data['type'] ?? 'normal';
         $prixPropose = $data['prixPropose'] ?? null;
+=======
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
 
         if (!$conversationId || !$contenu) {
             return $this->json(['success' => false, 'message' => 'Données manquantes'], 400);
@@ -161,10 +164,13 @@ final class MessageController extends AbstractController
         $message->setConversation($conversation);
         $message->setAuteur($user);
         $message->setContenu($contenu);
+<<<<<<< HEAD
         $message->setType($type);
 
         // Si c'est une négociation, on peut stocker le prix proposé dans les métadonnées du message
         // (Vous pourriez ajouter un champ JSON metadata à l'entité Message si nécessaire)
+=======
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
 
         $this->entityManager->persist($message);
         
@@ -184,8 +190,12 @@ final class MessageController extends AbstractController
                     'id' => $user->getId(),
                     'nom' => $user->getNom(),
                     'prenom' => $user->getPrenom()
+<<<<<<< HEAD
                 ],
                 'type' => $type
+=======
+                ]
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
             ]
         ]);
     }
@@ -207,6 +217,7 @@ final class MessageController extends AbstractController
         return $this->json(['success' => true, 'messagesMarques' => $messagesMarques]);
     }
 
+<<<<<<< HEAD
     #[Route('/acheter-produit', name: 'app_messages_acheter_produit', methods: ['POST'])]
     public function acheterProduit(Request $request): JsonResponse
     {
@@ -459,6 +470,8 @@ final class MessageController extends AbstractController
         }
     }
 
+=======
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
     #[Route('/derniers-messages/{conversationId}', name: 'app_messages_derniers', methods: ['GET'], requirements: ['conversationId' => '\d+'])]
     public function derniersMessages(int $conversationId, Request $request): JsonResponse
     {

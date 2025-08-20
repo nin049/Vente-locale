@@ -3,8 +3,13 @@
 {% block title %}Liste des signalements - Administration{% endblock %}
 
 {% block admin_content %}
+<<<<<<< HEAD
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
     <h1 class="mb-2 mb-md-0">Gestion des signalements</h1>
+=======
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Gestion des signalements</h1>
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
     <div>
         <span class="badge bg-info">{{ total_signalements }} signalement(s)</span>
     </div>
@@ -14,7 +19,11 @@
 <div class="card mb-4">
     <div class="card-body">
         <form method="GET" class="row g-3">
+<<<<<<< HEAD
             <div class="col-12 col-md-6 col-lg-4">
+=======
+            <div class="col-md-4">
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
                 <label for="statut" class="form-label">Filtrer par statut</label>
                 <select name="statut" id="statut" class="form-select" onchange="this.form.submit()">
                     <option value="">Tous les statuts</option>
@@ -23,8 +32,13 @@
                     <option value="rejete" {{ statut_filtre == 'rejete' ? 'selected' : '' }}>Rejetés</option>
                 </select>
             </div>
+<<<<<<< HEAD
             <div class="col-12 col-md-6 col-lg-8 d-flex align-items-end gap-2">
                 <button type="submit" class="btn btn-primary">Filtrer</button>
+=======
+            <div class="col-md-8 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">Filtrer</button>
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
                 <a href="{{ path('admin_signalements') }}" class="btn btn-outline-secondary">Réinitialiser</a>
             </div>
         </form>
@@ -38,7 +52,11 @@
     <div class="card-body">
         <form method="POST" action="{{ path('admin_signalements_actions_groupees') }}" id="form-actions-groupees">
             <div class="row g-3 align-items-end">
+<<<<<<< HEAD
                 <div class="col-12 col-md-6 col-lg-4">
+=======
+                <div class="col-md-4">
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
                     <label for="action" class="form-label">Actions groupées</label>
                     <select name="action" id="action" class="form-select">
                         <option value="">Choisir une action</option>
@@ -46,6 +64,7 @@
                         <option value="rejeter">Rejeter</option>
                     </select>
                 </div>
+<<<<<<< HEAD
                 <div class="col-12 col-md-6 col-lg-8">
                     <div class="d-flex flex-column flex-md-row gap-2">
                         <button type="submit" class="btn btn-warning" onclick="return confirm('Êtes-vous sûr de vouloir appliquer cette action aux signalements sélectionnés ?')">
@@ -60,6 +79,18 @@
                             <span class="d-md-none">Tout désélect.</span>
                         </button>
                     </div>
+=======
+                <div class="col-md-8">
+                    <button type="submit" class="btn btn-warning" onclick="return confirm('Êtes-vous sûr de vouloir appliquer cette action aux signalements sélectionnés ?')">
+                        <i class="fas fa-cogs me-1"></i>Appliquer
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary ms-2" id="btn-select-all">
+                        Tout sélectionner
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary ms-1" id="btn-deselect-all">
+                        Tout désélectionner
+                    </button>
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
                 </div>
             </div>
         </form>
@@ -72,7 +103,11 @@
     <div class="card-body">
         <div class="table-responsive">
             <table class="table table-hover table-admin">
+<<<<<<< HEAD
                 <thead class="d-none d-lg-table-header-group">
+=======
+                <thead>
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
                     <tr>
                         {% if statut_filtre == 'en_attente' or statut_filtre is empty %}
                         <th width="50">
@@ -92,13 +127,18 @@
                     {% for signale in signalements %}
                     <tr>
                         {% if statut_filtre == 'en_attente' or statut_filtre is empty %}
+<<<<<<< HEAD
                         <td data-label="Sélection">
+=======
+                        <td>
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
                             {% if signale.isEnAttente %}
                             <input type="checkbox" name="signalements[]" value="{{ signale.id }}" 
                                    class="form-check-input signalement-checkbox" form="form-actions-groupees">
                             {% endif %}
                         </td>
                         {% endif %}
+<<<<<<< HEAD
                         <td data-label="Date">
                             <small>{{ signale.dateSignalement|date('d/m/Y H:i') }}</small>
                         </td>
@@ -106,52 +146,100 @@
                             {% if signale.produit %}
                                 <div>
                                     <strong class="d-block">{{ signale.produit.nom|slice(0, 40) }}{% if signale.produit.nom|length > 40 %}...{% endif %}</strong>
+=======
+                        <td>
+                            <small>{{ signale.dateSignalement|date('d/m/Y H:i') }}</small>
+                        </td>
+                        <td>
+                            {% if signale.produit %}
+                                <div>
+                                    <strong>{{ signale.produit.nom|slice(0, 40) }}{% if signale.produit.nom|length > 40 %}...{% endif %}</strong>
+                                    <br>
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
                                     <small class="text-muted">{{ signale.produit.prixInitial }} €</small>
                                 </div>
                             {% else %}
                                 <em class="text-muted">Produit supprimé</em>
                             {% endif %}
                         </td>
+<<<<<<< HEAD
                         <td data-label="Nature">
+=======
+                        <td>
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
                             {% if signale.signalement %}
                                 <span class="badge bg-secondary">{{ signale.signalement.natureSignalement }}</span>
                             {% endif %}
                         </td>
+<<<<<<< HEAD
                         <td data-label="Signalé par">
                             {% if signale.signalePar %}
                                 <div>
                                     <span class="d-block">{{ signale.signalePar.prenom }} {{ signale.signalePar.nom }}</span>
                                     <small class="text-muted d-lg-none">{{ signale.signalePar.email }}</small>
+=======
+                        <td>
+                            {% if signale.signalePar %}
+                                <div>
+                                    {{ signale.signalePar.prenom }} {{ signale.signalePar.nom }}
+                                    <br>
+                                    <small class="text-muted">{{ signale.signalePar.email }}</small>
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
                                 </div>
                             {% else %}
                                 <em class="text-muted">Utilisateur supprimé</em>
                             {% endif %}
                         </td>
+<<<<<<< HEAD
                         <td data-label="Statut">
+=======
+                        <td>
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
                             <span class="badge bg-{{ signale.statutCssClass }} badge-status">
                                 {{ signale.statutFormate }}
                             </span>
                         </td>
+<<<<<<< HEAD
                         <td data-label="Traité par">
                             {% if signale.traitePar %}
                                 <div>
                                     <span class="d-block">{{ signale.traitePar.prenom }} {{ signale.traitePar.nom }}</span>
                                     <small class="text-muted d-lg-none">{{ signale.dateTraitement|date('d/m/Y H:i') }}</small>
+=======
+                        <td>
+                            {% if signale.traitePar %}
+                                <div>
+                                    {{ signale.traitePar.prenom }} {{ signale.traitePar.nom }}
+                                    <br>
+                                    <small class="text-muted">{{ signale.dateTraitement|date('d/m/Y H:i') }}</small>
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
                                 </div>
                             {% else %}
                                 <span class="text-muted">-</span>
                             {% endif %}
                         </td>
+<<<<<<< HEAD
                         <td data-label="Actions">
                             <div class="btn-group w-100 w-lg-auto" role="group">
                                 <a href="{{ path('admin_signalement_detail', {id: signale.id}) }}" 
                                    class="btn btn-sm btn-outline-primary btn-action">
                                     <i class="fas fa-eye"></i><span class="d-lg-none ms-1">Voir</span>
+=======
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="{{ path('admin_signalement_detail', {id: signale.id}) }}" 
+                                   class="btn btn-sm btn-outline-primary btn-action">
+                                    <i class="fas fa-eye"></i>
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
                                 </a>
                                 {% if signale.produit %}
                                 <a href="{{ path('app_annonce_details', {id: signale.produit.id}) }}" 
                                    class="btn btn-sm btn-outline-info btn-action" target="_blank">
+<<<<<<< HEAD
                                     <i class="fas fa-external-link-alt"></i><span class="d-lg-none ms-1">Annonce</span>
+=======
+                                    <i class="fas fa-external-link-alt"></i>
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
                                 </a>
                                 {% endif %}
                             </div>
@@ -167,16 +255,24 @@
 <!-- Pagination -->
 {% if total_pages > 1 %}
 <nav aria-label="Navigation des signalements" class="mt-4">
+<<<<<<< HEAD
     <ul class="pagination justify-content-center flex-wrap">
+=======
+    <ul class="pagination justify-content-center">
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
         {% if page_courante > 1 %}
         <li class="page-item">
             <a class="page-link" href="{{ path('admin_signalements', {
                 statut: statut_filtre,
                 page: page_courante - 1
+<<<<<<< HEAD
             }) }}">
                 <span class="d-none d-md-inline">Précédent</span>
                 <span class="d-md-none">‹</span>
             </a>
+=======
+            }) }}">Précédent</a>
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
         </li>
         {% endif %}
         
@@ -211,10 +307,14 @@
             <a class="page-link" href="{{ path('admin_signalements', {
                 statut: statut_filtre,
                 page: page_courante + 1
+<<<<<<< HEAD
             }) }}">
                 <span class="d-none d-md-inline">Suivant</span>
                 <span class="d-md-none">›</span>
             </a>
+=======
+            }) }}">Suivant</a>
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
         </li>
         {% endif %}
     </ul>

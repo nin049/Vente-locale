@@ -5,7 +5,11 @@
 {% block body %}
 	<div class="min-h-screen bg-gray-50">
 		<!-- En-tête de la conversation -->
+<<<<<<< HEAD
 		<div class="bg-white border-b border-gray-100 sticky top-0 z-10">
+=======
+		<div class="bg-white border-b border-gray-100 sticky top-0 z-50">
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
 			<div class="container mx-auto px-6 py-4">
 				<div class="flex items-center justify-between">
 					<div class="flex items-center space-x-4">
@@ -45,6 +49,7 @@
 			</div>
 		</div>
 
+<<<<<<< HEAD
 				<!-- Informations du produit -->
 		<div class="container mx-auto px-6 py-4 max-w-4xl">
 			<div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-4">
@@ -109,6 +114,13 @@
 		<!-- Zone de messages -->
 		<div class="container mx-auto px-6 py-6 max-w-4xl">
 			<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden max-h-[70vh] flex flex-col">				<!-- Messages -->
+=======
+		<!-- Zone de messages -->
+		<div class="container mx-auto px-6 py-6">
+			<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden max-h-[70vh] flex flex-col">
+				
+				<!-- Messages -->
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
 				<div id="messages-container" class="flex-1 overflow-y-auto p-6 space-y-4" style="max-height: 500px;">
 					{% if messages is empty %}
 						<div class="text-center py-8">
@@ -133,6 +145,7 @@
 											</div>
 											<div>
 												<div class="bg-gray-100 text-gray-900 rounded-2xl rounded-bl-md px-4 py-3">
+<<<<<<< HEAD
 													{% if message.type == 'negociation' %}
 														<div class="mb-2 p-2 bg-blue-50 rounded-lg border-l-4 border-blue-400">
 															<div class="flex items-center">
@@ -161,6 +174,9 @@
 															</div>
 														</div>
 													{% endif %}
+=======
+													<p class="text-sm">{{ message.contenu|nl2br }}</p>
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
 												</div>
 												<div class="flex items-center mt-1 text-xs text-gray-500 ml-3">
 													<span>{{ message.createdAt|date('H:i') }}</span>
@@ -174,6 +190,7 @@
 										<div class="flex items-end justify-end space-x-2">
 											<div class="text-right">
 												<div class="bg-slate-900 text-white rounded-2xl rounded-br-md px-4 py-3">
+<<<<<<< HEAD
 													{% if message.type == 'negociation' %}
 														<div class="mb-2 p-2 bg-blue-900/30 rounded-lg border-l-4 border-blue-300">
 															<div class="flex items-center">
@@ -184,6 +201,8 @@
 															</div>
 														</div>
 													{% endif %}
+=======
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
 													<p class="text-sm">{{ message.contenu|nl2br }}</p>
 												</div>
 												<div class="flex items-center justify-end mt-1 text-xs text-gray-500 mr-3">
@@ -214,7 +233,11 @@
 								id="message-input" 
 								name="contenu" 
 								placeholder="Tapez votre message..." 
+<<<<<<< HEAD
 								class="w-full resize-none rounded-lg border-gray-300 shadow-sm focus:border-slate-500 focus:ring-slate-500 text-sm p-2"
+=======
+								class="w-full resize-none rounded-lg border-gray-300 shadow-sm focus:border-slate-500 focus:ring-slate-500 text-sm"
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
 								rows="2"
 								maxlength="1000"
 								required
@@ -239,6 +262,7 @@
 	<!-- Container pour les notifications -->
 	<div id="notification-container" class="fixed top-6 right-6 z-50 space-y-2"></div>
 
+<<<<<<< HEAD
 	<!-- Modal de négociation de prix -->
 	<div id="modal-negocier-prix" class="fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center" style="display: none;">
 		<div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4">
@@ -324,6 +348,8 @@
 		</div>
 	</div>
 
+=======
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
 	<script>
 		const conversationId = {{ conversation.id }};
 		const currentUserId = {{ app.user.id }};
@@ -358,9 +384,12 @@
 
 			// Polling pour récupérer les nouveaux messages
 			setInterval(recupererNouveauxMessages, 3000);
+<<<<<<< HEAD
 
 			// Gestion des boutons d'achat et de négociation
 			initAchatNegociation();
+=======
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
 		});
 
 		function scrollToBottom() {
@@ -462,6 +491,7 @@
 				minute: '2-digit'
 			});
 
+<<<<<<< HEAD
 			// Déterminer si c'est une négociation
 			const estNegociation = message.type === 'negociation';
 			const contenuMessage = message.contenu.replace(/\n/g, '<br>');
@@ -482,12 +512,19 @@
 					`;
 				}
 
+=======
+			if (estAuteur) {
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
 				messageDiv.innerHTML = `
 					<div class="max-w-xs lg:max-w-md">
 						<div class="flex items-end justify-end space-x-2">
 							<div class="text-right">
 								<div class="bg-slate-900 text-white rounded-2xl rounded-br-md px-4 py-3">
+<<<<<<< HEAD
 									<p class="text-sm">${contenuHtml}</p>
+=======
+									<p class="text-sm">${message.contenu.replace(/\n/g, '<br>')}</p>
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
 								</div>
 								<div class="flex items-center justify-end mt-1 text-xs text-gray-500 mr-3">
 									<span>${dateFormatee}</span>
@@ -498,6 +535,7 @@
 					</div>
 				`;
 			} else {
+<<<<<<< HEAD
 				let contenuHtml = contenuMessage;
 				let boutonsPrix = '';
 				
@@ -533,6 +571,8 @@
 					`;
 				}
 
+=======
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
 				messageDiv.innerHTML = `
 					<div class="max-w-xs lg:max-w-md">
 						<div class="flex items-end space-x-2">
@@ -543,8 +583,12 @@
 							</div>
 							<div>
 								<div class="bg-gray-100 text-gray-900 rounded-2xl rounded-bl-md px-4 py-3">
+<<<<<<< HEAD
 									<p class="text-sm">${contenuHtml}</p>
 									${boutonsPrix}
+=======
+									<p class="text-sm">${message.contenu.replace(/\n/g, '<br>')}</p>
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
 								</div>
 								<div class="flex items-center mt-1 text-xs text-gray-500 ml-3">
 									<span>${dateFormatee}</span>
@@ -595,6 +639,7 @@
 				}, 300);
 			}, 4000);
 		}
+<<<<<<< HEAD
 
 		function initAchatNegociation() {
 			// Boutons principaux
@@ -944,5 +989,7 @@
 				prixElement.textContent = nouveauPrix.toFixed(2).replace('.', ',') + ' €';
 			}
 		}
+=======
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
 	</script>
 {% endblock %}

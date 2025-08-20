@@ -485,6 +485,7 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
         
         return $count;
     }
+<<<<<<< HEAD
 
     public function getCreatedAt(): ?\DateTimeInterface
     {
@@ -497,4 +498,6 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 
         return $this;
     }
+=======
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
 }

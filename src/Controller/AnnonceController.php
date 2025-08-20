@@ -26,6 +26,7 @@ class AnnonceController extends AbstractController
     #[Route('/annonces', name: 'app_annonces')]
     public function index(Request $request, EntityManagerInterface $entityManager): Response
     {
+<<<<<<< HEAD
         /** @var \App\Entity\Utilisateur|null $user */
         $user = $this->getUser();
         
@@ -38,6 +39,8 @@ class AnnonceController extends AbstractController
         // Vérifier si l'utilisateur a une adresse
         $adresseManquante = !$user->getAdresse() || !$user->getAdresse()->getVille();
 
+=======
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
         // Récupération des paramètres de filtrage
         $recherche = $request->query->get('recherche', '');
         $categorieId = $request->query->get('categorie', '');
@@ -55,6 +58,7 @@ class AnnonceController extends AbstractController
             ->leftJoin('pc.categorie', 'c')
             ->leftJoin('p.appartients', 'a')
             ->leftJoin('a.utilisateur', 'u')
+<<<<<<< HEAD
             ->leftJoin('u.adresse', 'addr')
             ->addSelect('e', 'pc', 'c', 'a', 'u', 'addr');
 
@@ -67,6 +71,9 @@ class AnnonceController extends AbstractController
             $qb->andWhere('addr.ville = :ville')
                ->setParameter('ville', $user->getAdresse()->getVille());
         }
+=======
+            ->addSelect('e', 'pc', 'c', 'a', 'u');
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
 
         // Filtre par recherche (nom ou description)
         if (!empty($recherche)) {
@@ -130,6 +137,7 @@ class AnnonceController extends AbstractController
         $categories = $entityManager->getRepository(\App\Entity\Categorie::class)->findAll();
         $etats = $entityManager->getRepository(\App\Entity\Etat::class)->findAll();
 
+<<<<<<< HEAD
         // Calcul des statistiques de prix pour les suggestions (filtré par ville si adresse disponible)
         $prixStatsQuery = $entityManager->getRepository(Produit::class)->createQueryBuilder('p')
             ->leftJoin('p.appartients', 'a')
@@ -143,6 +151,13 @@ class AnnonceController extends AbstractController
         }
         
         $prixStats = $prixStatsQuery->getQuery()->getSingleResult();
+=======
+        // Calcul des statistiques de prix pour les suggestions
+        $prixStats = $entityManager->getRepository(Produit::class)->createQueryBuilder('p')
+            ->select('MIN(p.prixInitial) as prix_min, MAX(p.prixInitial) as prix_max, AVG(p.prixInitial) as prix_moyen')
+            ->getQuery()
+            ->getSingleResult();
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
 
         return $this->render('annonce/annonces.html.twig', [
             'produits' => $produits,
@@ -163,8 +178,11 @@ class AnnonceController extends AbstractController
                 'total_items' => $totalItems,
                 'limit' => $limit,
             ],
+<<<<<<< HEAD
             'ville_utilisateur' => $adresseManquante ? null : $user->getAdresse()->getVille(),
             'adresse_manquante' => $adresseManquante,
+=======
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
         ]);
     }
 

@@ -8,7 +8,11 @@
         <!-- Header -->
         <div class="mb-8">
             <h1 class="text-3xl font-bold text-gray-900 mb-2">
+<<<<<<< HEAD
                 Mes Favoris
+=======
+                <i class="fas fa-heart text-red-500 mr-3"></i>Mes Favoris
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
             </h1>
             <p class="text-gray-600">Retrouvez toutes vos annonces préférées en un coup d'œil</p>
         </div>
@@ -77,15 +81,24 @@
                     {% for item in produits_favoris %}
                         {% set favori = item.favori %}
                         {% set produit = item.produit %}
+<<<<<<< HEAD
                         {% set estVendu = produit.etat and produit.etat.libelle == 'Vendu' %}
                         
                         <div class="bg-white rounded-xl shadow-sm border hover:shadow-md transition-all duration-200 overflow-hidden group {{ estVendu ? 'opacity-60 grayscale' : '' }}">
+=======
+                        
+                        <div class="bg-white rounded-xl shadow-sm border hover:shadow-md transition-all duration-200 overflow-hidden group">
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
                             <!-- Image du produit -->
                             <div class="relative h-48">
                                 {% if produit.images is not empty %}
                                     <img src="/uploads/images/{{ produit.images[0] }}" 
                                          alt="{{ produit.nom }}" 
+<<<<<<< HEAD
                                          class="w-full h-full object-cover {{ estVendu ? 'filter grayscale' : '' }}">
+=======
+                                         class="w-full h-full object-cover">
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
                                     {% if produit.images|length > 1 %}
                                         <div class="absolute top-2 right-2 bg-black bg-opacity-50 text-white px-2 py-1 rounded text-xs">
                                             +{{ produit.images|length - 1 }}
@@ -100,10 +113,14 @@
                                 <!-- Badge d'état -->
                                 {% if produit.etat %}
                                     <div class="absolute top-2 left-2">
+<<<<<<< HEAD
                                         <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium 
                                             {% if produit.etat.libelle == 'Vendu' %}bg-red-100 text-red-800
                                             {% elseif produit.etat.libelle == 'Disponible' %}bg-green-100 text-green-800
                                             {% else %}bg-gray-100 text-gray-800{% endif %}">
+=======
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
                                             {{ produit.etat.libelle }}
                                         </span>
                                     </div>
@@ -111,6 +128,7 @@
                             </div>
                             
                             <!-- Contenu -->
+<<<<<<< HEAD
                             <div class="p-6 {{ estVendu ? 'text-gray-500' : '' }}">
                                 <div class="flex items-start justify-between mb-3">
                                     <div class="flex-1">
@@ -118,12 +136,26 @@
                                             {{ produit.nom }}
                                         </h3>
                                         <p class="text-sm mb-3 line-clamp-2 {{ estVendu ? 'text-gray-400' : 'text-gray-600' }}">
+=======
+                            <div class="p-6">
+                                <div class="flex items-start justify-between mb-3">
+                                    <div class="flex-1">
+                                        <h3 class="text-lg font-semibold text-gray-900 mb-2 line-clamp-1">
+                                            {{ produit.nom }}
+                                        </h3>
+                                        <p class="text-sm text-gray-600 mb-3 line-clamp-2">
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
                                             {{ produit.description|slice(0, 100) }}{% if produit.description|length > 100 %}...{% endif %}
                                         </p>
                                     </div>
                                     <div class="flex-shrink-0 ml-4">
+<<<<<<< HEAD
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ estVendu ? 'bg-gray-100 text-gray-500' : 'bg-red-100 text-red-600' }}">
                                             <i class="fas fa-heart mr-1"></i>{{ estVendu ? 'Favori (vendu)' : 'Favori' }}
+=======
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-600">
+                                            <i class="fas fa-heart mr-1"></i>Favori
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
                                         </span>
                                     </div>
                                 </div>
@@ -132,7 +164,11 @@
                                 {% if produit.produitCategories is not empty %}
                                     <div class="flex flex-wrap gap-1 mb-4">
                                         {% for produitCategorie in produit.produitCategories %}
+<<<<<<< HEAD
                                             <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium {{ estVendu ? 'bg-gray-100 text-gray-500' : 'bg-blue-100 text-blue-800' }}">
+=======
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
                                                 {{ produitCategorie.categorie.libelle }}
                                             </span>
                                         {% endfor %}
@@ -142,7 +178,11 @@
                                 <!-- Prix et date -->
                                 <div class="mb-4">
                                     <div class="flex items-center justify-between mb-2">
+<<<<<<< HEAD
                                         <span class="text-2xl font-bold {{ estVendu ? 'text-gray-400 line-through' : 'text-indigo-600' }}">
+=======
+                                        <span class="text-2xl font-bold text-indigo-600">
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
                                             {{ produit.prixInitial|number_format(2, ',', ' ') }}€
                                         </span>
                                     </div>
@@ -151,8 +191,13 @@
                                 <!-- Actions -->
                                 <div class="flex items-center justify-between pt-4 border-t">
                                     <a href="{{ path('app_annonce_details', {id: produit.id}) }}" 
+<<<<<<< HEAD
                                        class="inline-flex items-center font-medium text-sm transition-colors {{ estVendu ? 'text-gray-400 hover:text-gray-500' : 'text-indigo-600 hover:text-indigo-700' }}">
                                         <i class="fas fa-eye mr-2"></i>{{ estVendu ? 'Voir (vendu)' : 'Voir l\'annonce' }}
+=======
+                                       class="inline-flex items-center text-indigo-600 hover:text-indigo-700 font-medium text-sm transition-colors">
+                                        <i class="fas fa-eye mr-2"></i>Voir l'annonce
+>>>>>>> 05731ae21674250e4d93efa4198fb555bf8ba68e
                                     </a>
                                     <button onclick="supprimerFavori({{ produit.id }})" 
                                             class="inline-flex items-center px-3 py-2 text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-all duration-200 text-sm font-medium">
