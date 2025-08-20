@@ -1,0 +1,948 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Conversation avec {{ autreParticipant.prenom }} {{ autreParticipant.nom }}{% endblock %}
+
+{% block body %}
+	<div class="min-h-screen bg-gray-50">
+		<!-- En-tête de la conversation -->
+		<div class="bg-white border-b border-gray-100 sticky top-0 z-10">
+			<div class="container mx-auto px-6 py-4">
+				<div class="flex items-center justify-between">
+					<div class="flex items-center space-x-4">
+						<!-- Bouton retour -->
+						<a href="{{ path('app_messages_index') }}" class="p-2 hover:bg-gray-100 rounded-lg transition-colors duration-200">
+							<svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+							</svg>
+						</a>
+
+						<!-- Avatar -->
+						<div class="w-12 h-12 bg-gradient-to-br from-slate-600 to-slate-800 rounded-full flex items-center justify-center">
+							<span class="text-white font-semibold">
+								{{ autreParticipant.prenom|first|upper }}{{ autreParticipant.nom|first|upper }}
+							</span>
+						</div>
+
+						<!-- Infos participant -->
+						<div>
+							<h1 class="text-xl font-semibold text-gray-900">{{ autreParticipant.prenom }} {{ autreParticipant.nom }}</h1>
+							<div class="flex items-center text-sm text-gray-600">
+								<svg class="w-4 h-4 mr-1 text-emerald-500" fill="currentColor" viewBox="0 0 20 20">
+									<path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+								</svg>
+								<span>{{ conversation.produit.nom }}</span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Actions -->
+					<div class="flex items-center space-x-3">
+						<a href="{{ path('app_annonce_details', {'id': conversation.produit.id}) }}" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors duration-200 text-sm font-medium">
+							Voir l'annonce
+						</a>
+					</div>
+				</div>
+			</div>
+		</div>
+
+				<!-- Informations du produit -->
+		<div class="container mx-auto px-6 py-4 max-w-4xl">
+			<div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-4">
+				<div class="flex items-center justify-between">
+					<div class="flex items-center space-x-4">
+						{% if conversation.produit.images is not empty %}
+							<img src="{{ asset('uploads/images/' ~ conversation.produit.images[0]) }}" 
+								 alt="{{ conversation.produit.nom }}" 
+								 class="w-16 h-16 rounded-lg object-cover">
+						{% else %}
+							<div class="w-16 h-16 bg-gray-200 rounded-lg flex items-center justify-center">
+								<svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+								</svg>
+							</div>
+						{% endif %}
+						<div class="flex-1">
+							<h3 class="text-lg font-semibold text-gray-900">{{ conversation.produit.nom }}</h3>
+							<p class="text-sm text-gray-600">{{ conversation.produit.libelle }}</p>
+							<div class="flex items-center space-x-4 mt-2">
+								<span class="text-2xl font-bold text-emerald-600">{{ conversation.produit.prixInitial|number_format(2, ',', ' ') }} €</span>
+								<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+									{% if conversation.produit.etat.libelle == 'Disponible' %}bg-green-100 text-green-800
+									{% elseif conversation.produit.etat.libelle == 'Vendu' %}bg-red-100 text-red-800
+									{% else %}bg-gray-100 text-gray-800{% endif %}">
+									{{ conversation.produit.etat.libelle }}
+								</span>
+							</div>
+						</div>
+					</div>
+					
+					<!-- Boutons d'action pour l'achat -->
+					{% if conversation.produit.etat.libelle == 'Disponible' %}
+						{% set estVendeur = conversation.produit.proprietaire == app.user %}
+						{% if not estVendeur %}
+							<div class="flex items-center space-x-3">
+								<button id="btn-negocier-prix" 
+										class="px-4 py-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg transition-colors duration-200 text-sm font-medium flex items-center space-x-2">
+									<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+									</svg>
+									<span>Négocier le prix</span>
+								</button>
+								<button id="btn-acheter-maintenant" 
+										class="px-6 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors duration-200 text-sm font-medium flex items-center space-x-2">
+									<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.6 8M7 13l-1.6-8m0 0h12.8M17 21a2 2 0 100-4 2 2 0 000 4zM9 21a2 2 0 100-4 2 2 0 000 4z"></path>
+									</svg>
+									<span>Acheter maintenant</span>
+								</button>
+							</div>
+						{% endif %}
+					{% elseif conversation.produit.etat.libelle == 'Vendu' %}
+						<div class="text-center px-4 py-2 bg-red-50 text-red-700 rounded-lg">
+							<span class="font-medium">Produit vendu</span>
+						</div>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+
+		<!-- Zone de messages -->
+		<div class="container mx-auto px-6 py-6 max-w-4xl">
+			<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden max-h-[70vh] flex flex-col">				<!-- Messages -->
+				<div id="messages-container" class="flex-1 overflow-y-auto p-6 space-y-4" style="max-height: 500px;">
+					{% if messages is empty %}
+						<div class="text-center py-8">
+							<div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+								<svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+								</svg>
+							</div>
+							<p class="text-gray-500">Aucun message pour le moment</p>
+						</div>
+					{% else %}
+						{% for message in messages %}
+							{% set estAuteur = message.auteur == app.user %}
+							<div class="flex {{ estAuteur ? 'justify-end' : 'justify-start' }}">
+								<div class="max-w-xs lg:max-w-md">
+									{% if not estAuteur %}
+										<div class="flex items-end space-x-2">
+											<div class="w-8 h-8 bg-gradient-to-br from-slate-600 to-slate-800 rounded-full flex items-center justify-center flex-shrink-0">
+												<span class="text-white text-xs font-semibold">
+													{{ message.auteur.prenom|first|upper }}{{ message.auteur.nom|first|upper }}
+												</span>
+											</div>
+											<div>
+												<div class="bg-gray-100 text-gray-900 rounded-2xl rounded-bl-md px-4 py-3">
+													{% if message.type == 'negociation' %}
+														<div class="mb-2 p-2 bg-blue-50 rounded-lg border-l-4 border-blue-400">
+															<div class="flex items-center">
+																<svg class="w-4 h-4 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+																	<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+																</svg>
+																<span class="text-sm font-medium text-blue-700">Proposition de prix</span>
+															</div>
+														</div>
+													{% endif %}
+													<p class="text-sm">{{ message.contenu|nl2br }}</p>
+													
+													{% if message.type == 'negociation' and not estAuteur and conversation.produit.etat.libelle == 'Disponible' %}
+														<div class="mt-3 pt-3 border-t border-gray-200">
+															<div class="flex space-x-2">
+																<button class="btn-accepter-proposition px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs rounded-md transition-colors" 
+																		data-message-id="{{ message.id }}" 
+																		data-conversation-id="{{ conversation.id }}">
+																	✓ Accepter
+																</button>
+																<button class="btn-refuser-proposition px-3 py-1 bg-red-600 hover:bg-red-700 text-white text-xs rounded-md transition-colors" 
+																		data-message-id="{{ message.id }}" 
+																		data-conversation-id="{{ conversation.id }}">
+																	✗ Refuser
+																</button>
+															</div>
+														</div>
+													{% endif %}
+												</div>
+												<div class="flex items-center mt-1 text-xs text-gray-500 ml-3">
+													<span>{{ message.createdAt|date('H:i') }}</span>
+													{% if message.isEdited %}
+														<span class="ml-2 italic">modifié</span>
+													{% endif %}
+												</div>
+											</div>
+										</div>
+									{% else %}
+										<div class="flex items-end justify-end space-x-2">
+											<div class="text-right">
+												<div class="bg-slate-900 text-white rounded-2xl rounded-br-md px-4 py-3">
+													{% if message.type == 'negociation' %}
+														<div class="mb-2 p-2 bg-blue-900/30 rounded-lg border-l-4 border-blue-300">
+															<div class="flex items-center">
+																<svg class="w-4 h-4 text-blue-300 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+																	<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+																</svg>
+																<span class="text-sm font-medium text-blue-300">Proposition de prix</span>
+															</div>
+														</div>
+													{% endif %}
+													<p class="text-sm">{{ message.contenu|nl2br }}</p>
+												</div>
+												<div class="flex items-center justify-end mt-1 text-xs text-gray-500 mr-3">
+													<span>{{ message.createdAt|date('H:i') }}</span>
+													{% if message.isEdited %}
+														<span class="ml-2 italic">modifié</span>
+													{% endif %}
+													{% if message.lu %}
+														<svg class="w-4 h-4 ml-1 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+															<path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+														</svg>
+													{% endif %}
+												</div>
+											</div>
+										</div>
+									{% endif %}
+								</div>
+							</div>
+						{% endfor %}
+					{% endif %}
+				</div>
+
+				<!-- Zone de saisie -->
+				<div class="border-t border-gray-100 p-4 bg-gray-50">
+					<form id="message-form" class="flex items-end space-x-3">
+						<div class="flex-1">
+							<textarea 
+								id="message-input" 
+								name="contenu" 
+								placeholder="Tapez votre message..." 
+								class="w-full resize-none rounded-lg border-gray-300 shadow-sm focus:border-slate-500 focus:ring-slate-500 text-sm p-2"
+								rows="2"
+								maxlength="1000"
+								required
+							></textarea>
+						</div>
+						<button 
+							type="submit" 
+							id="send-button"
+							class="bg-slate-900 hover:bg-slate-800 text-white px-6 py-3 rounded-lg font-medium transition-colors duration-200 flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+						>
+							<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+							</svg>
+							<span>Envoyer</span>
+						</button>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Container pour les notifications -->
+	<div id="notification-container" class="fixed top-6 right-6 z-50 space-y-2"></div>
+
+	<!-- Modal de négociation de prix -->
+	<div id="modal-negocier-prix" class="fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center" style="display: none;">
+		<div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4">
+			<h3 class="text-lg font-semibold text-gray-900 mb-4">Proposer un prix</h3>
+			<form id="form-negocier-prix">
+				<div class="mb-4">
+					<label for="prix-propose" class="block text-sm font-medium text-gray-700 mb-2">Prix proposé (€)</label>
+					<div class="relative">
+						<input type="number" 
+							   id="prix-propose" 
+							   name="prixPropose" 
+							   step="0.01" 
+							   min="0.01" 
+							   max="{{ conversation.produit.prixInitial }}"
+							   class="w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 pr-8"
+							   placeholder="0,00">
+						<span class="absolute right-3 top-2.5 text-gray-500">€</span>
+					</div>
+					<p class="text-xs text-gray-500 mt-1">Prix initial : {{ conversation.produit.prixInitial|number_format(2, ',', ' ') }} €</p>
+				</div>
+				<div class="mb-4">
+					<label for="message-negociation" class="block text-sm font-medium text-gray-700 mb-2">Message (optionnel)</label>
+					<textarea id="message-negociation" 
+							  name="messageNegociation" 
+							  rows="3" 
+							  class="w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+							  placeholder="Expliquez votre proposition..."></textarea>
+				</div>
+				<div class="flex space-x-3">
+					<button type="button" 
+							id="btn-annuler-negociation" 
+							class="flex-1 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors duration-200">
+						Annuler
+					</button>
+					<button type="submit" 
+							class="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors duration-200">
+						Envoyer la proposition
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+
+	<!-- Modal de confirmation d'achat -->
+	<div id="modal-confirmer-achat" class="fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center" style="display: none;">
+		<div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4">
+			<h3 class="text-lg font-semibold text-gray-900 mb-4">Confirmer l'achat</h3>
+			<div class="mb-6">
+				<div class="bg-gray-50 rounded-lg p-4">
+					<h4 class="font-medium text-gray-900">{{ conversation.produit.nom }}</h4>
+					<p class="text-sm text-gray-600 mt-1">{{ conversation.produit.libelle }}</p>
+					<div class="mt-3 pt-3 border-t border-gray-200">
+						<div class="flex justify-between items-center">
+							<span class="text-sm text-gray-600">Prix :</span>
+							<span class="text-lg font-semibold text-emerald-600">{{ conversation.produit.prixInitial|number_format(2, ',', ' ') }} €</span>
+						</div>
+					</div>
+				</div>
+				<div class="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+					<div class="flex">
+						<svg class="w-5 h-5 text-amber-600 mr-2 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+							<path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+						</svg>
+						<div>
+							<p class="text-sm text-amber-800 font-medium">Confirmation d'achat</p>
+							<p class="text-xs text-amber-700 mt-1">Cette action marquera le produit comme vendu et ne peut pas être annulée.</p>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="flex space-x-3">
+				<button type="button" 
+						id="btn-annuler-achat" 
+						class="flex-1 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors duration-200">
+					Annuler
+				</button>
+				<button type="button" 
+						id="btn-confirmer-achat" 
+						class="flex-1 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors duration-200">
+					Confirmer l'achat
+				</button>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		const conversationId = {{ conversation.id }};
+		const currentUserId = {{ app.user.id }};
+		let dernierMessageId = {% if messages is not empty %}{{ messages|last.id }}{% else %}0{% endif %};
+
+		// Initialisation
+		document.addEventListener('DOMContentLoaded', function() {
+			const messagesContainer = document.getElementById('messages-container');
+			const messageForm = document.getElementById('message-form');
+			const messageInput = document.getElementById('message-input');
+			const sendButton = document.getElementById('send-button');
+
+			// Faire défiler vers le bas
+			scrollToBottom();
+
+			// Marquer les messages comme lus
+			marquerMessagesCommeLus();
+
+			// Gestion du formulaire
+			messageForm.addEventListener('submit', function(e) {
+				e.preventDefault();
+				envoyerMessage();
+			});
+
+			// Envoyer avec Entrée (Shift+Entrée pour nouvelle ligne)
+			messageInput.addEventListener('keydown', function(e) {
+				if (e.key === 'Enter' && !e.shiftKey) {
+					e.preventDefault();
+					envoyerMessage();
+				}
+			});
+
+			// Polling pour récupérer les nouveaux messages
+			setInterval(recupererNouveauxMessages, 3000);
+
+			// Gestion des boutons d'achat et de négociation
+			initAchatNegociation();
+		});
+
+		function scrollToBottom() {
+			const container = document.getElementById('messages-container');
+			container.scrollTop = container.scrollHeight;
+		}
+
+		function envoyerMessage() {
+			const messageInput = document.getElementById('message-input');
+			const sendButton = document.getElementById('send-button');
+			const contenu = messageInput.value.trim();
+
+			if (!contenu) return;
+
+			// Désactiver le bouton
+			sendButton.disabled = true;
+			messageInput.disabled = true;
+
+			fetch('{{ path('app_messages_envoyer') }}', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					'X-Requested-With': 'XMLHttpRequest'
+				},
+				body: JSON.stringify({
+					conversationId: conversationId,
+					contenu: contenu
+				})
+			})
+			.then(response => response.json())
+			.then(data => {
+				if (data.success) {
+					// Vider le champ de saisie
+					messageInput.value = '';
+					
+					// Ajouter le message à la conversation
+					ajouterMessageDansConversation(data.message, true);
+					
+					// Faire défiler vers le bas
+					scrollToBottom();
+					
+					// Mettre à jour le dernier message ID
+					dernierMessageId = data.message.id;
+				} else {
+					showNotification('Erreur lors de l\'envoi du message', 'error');
+				}
+			})
+			.catch(error => {
+				console.error('Erreur:', error);
+				showNotification('Erreur de communication', 'error');
+			})
+			.finally(() => {
+				// Réactiver les contrôles
+				sendButton.disabled = false;
+				messageInput.disabled = false;
+				messageInput.focus();
+			});
+		}
+
+		function marquerMessagesCommeLus() {
+			fetch('{{ path('app_messages_marquer_lu', {'conversationId': conversation.id}) }}', {
+				method: 'POST',
+				headers: {
+					'X-Requested-With': 'XMLHttpRequest'
+				}
+			});
+		}
+
+		function recupererNouveauxMessages() {
+			fetch('{{ path('app_messages_derniers', {'conversationId': conversation.id}) }}' + `?dernierMessageId=${dernierMessageId}`, {
+				method: 'GET',
+				headers: {
+					'X-Requested-With': 'XMLHttpRequest'
+				}
+			})
+			.then(response => response.json())
+			.then(data => {
+				if (data.success && data.messages.length > 0) {
+					data.messages.forEach(message => {
+						ajouterMessageDansConversation(message, message.auteur.id === currentUserId);
+						dernierMessageId = Math.max(dernierMessageId, message.id);
+					});
+					scrollToBottom();
+				}
+			})
+			.catch(error => {
+				console.error('Erreur lors de la récupération des messages:', error);
+			});
+		}
+
+		function ajouterMessageDansConversation(message, estAuteur) {
+			const messagesContainer = document.getElementById('messages-container');
+			
+			const messageDiv = document.createElement('div');
+			messageDiv.className = `flex ${estAuteur ? 'justify-end' : 'justify-start'}`;
+			
+			const dateFormatee = new Date(message.createdAt).toLocaleTimeString('fr-FR', {
+				hour: '2-digit',
+				minute: '2-digit'
+			});
+
+			// Déterminer si c'est une négociation
+			const estNegociation = message.type === 'negociation';
+			const contenuMessage = message.contenu.replace(/\n/g, '<br>');
+
+			if (estAuteur) {
+				let contenuHtml = contenuMessage;
+				if (estNegociation) {
+					contenuHtml = `
+						<div class="mb-2 p-2 bg-blue-900/30 rounded-lg border-l-4 border-blue-300">
+							<div class="flex items-center">
+								<svg class="w-4 h-4 text-blue-300 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+								</svg>
+								<span class="text-sm font-medium text-blue-300">Proposition de prix</span>
+							</div>
+						</div>
+						${contenuMessage}
+					`;
+				}
+
+				messageDiv.innerHTML = `
+					<div class="max-w-xs lg:max-w-md">
+						<div class="flex items-end justify-end space-x-2">
+							<div class="text-right">
+								<div class="bg-slate-900 text-white rounded-2xl rounded-br-md px-4 py-3">
+									<p class="text-sm">${contenuHtml}</p>
+								</div>
+								<div class="flex items-center justify-end mt-1 text-xs text-gray-500 mr-3">
+									<span>${dateFormatee}</span>
+									${message.lu ? '<svg class="w-4 h-4 ml-1 text-blue-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>' : ''}
+								</div>
+							</div>
+						</div>
+					</div>
+				`;
+			} else {
+				let contenuHtml = contenuMessage;
+				let boutonsPrix = '';
+				
+				if (estNegociation) {
+					contenuHtml = `
+						<div class="mb-2 p-2 bg-blue-50 rounded-lg border-l-4 border-blue-400">
+							<div class="flex items-center">
+								<svg class="w-4 h-4 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+								</svg>
+								<span class="text-sm font-medium text-blue-700">Proposition de prix</span>
+							</div>
+						</div>
+						${contenuMessage}
+					`;
+					
+					// Ajouter les boutons d'acceptation/refus pour les nouvelles négociations
+					boutonsPrix = `
+						<div class="mt-3 pt-3 border-t border-gray-200">
+							<div class="flex space-x-2">
+								<button class="btn-accepter-proposition px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs rounded-md transition-colors" 
+										data-message-id="${message.id}" 
+										data-conversation-id="${conversationId}">
+									✓ Accepter
+								</button>
+								<button class="btn-refuser-proposition px-3 py-1 bg-red-600 hover:bg-red-700 text-white text-xs rounded-md transition-colors" 
+										data-message-id="${message.id}" 
+										data-conversation-id="${conversationId}">
+									✗ Refuser
+								</button>
+							</div>
+						</div>
+					`;
+				}
+
+				messageDiv.innerHTML = `
+					<div class="max-w-xs lg:max-w-md">
+						<div class="flex items-end space-x-2">
+							<div class="w-8 h-8 bg-gradient-to-br from-slate-600 to-slate-800 rounded-full flex items-center justify-center flex-shrink-0">
+								<span class="text-white text-xs font-semibold">
+									${message.auteur.prenom.charAt(0).toUpperCase()}${message.auteur.nom.charAt(0).toUpperCase()}
+								</span>
+							</div>
+							<div>
+								<div class="bg-gray-100 text-gray-900 rounded-2xl rounded-bl-md px-4 py-3">
+									<p class="text-sm">${contenuHtml}</p>
+									${boutonsPrix}
+								</div>
+								<div class="flex items-center mt-1 text-xs text-gray-500 ml-3">
+									<span>${dateFormatee}</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				`;
+			}
+
+			messagesContainer.appendChild(messageDiv);
+		}
+
+		function showNotification(message, type = 'success') {
+			const container = document.getElementById('notification-container');
+			const notification = document.createElement('div');
+
+			const config = {
+				success: { bg: 'bg-emerald-500', icon: '✓', border: 'border-emerald-400' },
+				error: { bg: 'bg-red-500', icon: '✗', border: 'border-red-400' }
+			};
+
+			const style = config[type] || config.success;
+
+			notification.className = `${style.bg} ${style.border} text-white px-6 py-4 rounded-xl shadow-xl border transform translate-x-full transition-all duration-300 flex items-center backdrop-blur-sm`;
+			notification.innerHTML = `
+				<div class="flex items-center">
+					<span class="mr-3 font-bold text-lg w-6 h-6 flex items-center justify-center bg-white/20 rounded-full">${style.icon}</span>
+					<span class="font-medium">${message}</span>
+				</div>
+			`;
+
+			container.appendChild(notification);
+
+			// Animation d'entrée
+			setTimeout(() => {
+				notification.classList.remove('translate-x-full');
+				notification.classList.add('shadow-2xl');
+			}, 100);
+
+			// Animation de sortie et suppression
+			setTimeout(() => {
+				notification.classList.add('translate-x-full', 'opacity-0');
+				setTimeout(() => {
+					if (notification.parentNode) {
+						notification.parentNode.removeChild(notification);
+					}
+				}, 300);
+			}, 4000);
+		}
+
+		function initAchatNegociation() {
+			// Boutons principaux
+			const btnNegocierPrix = document.getElementById('btn-negocier-prix');
+			const btnAcheterMaintenant = document.getElementById('btn-acheter-maintenant');
+			
+			// Modales
+			const modalNegocierPrix = document.getElementById('modal-negocier-prix');
+			const modalConfirmerAchat = document.getElementById('modal-confirmer-achat');
+			
+			// Boutons de fermeture
+			const btnAnnulerNegociation = document.getElementById('btn-annuler-negociation');
+			const btnAnnulerAchat = document.getElementById('btn-annuler-achat');
+			
+			// Formulaires et actions
+			const formNegocierPrix = document.getElementById('form-negocier-prix');
+			const btnConfirmerAchat = document.getElementById('btn-confirmer-achat');
+
+			if (btnNegocierPrix) {
+				btnNegocierPrix.addEventListener('click', function() {
+					modalNegocierPrix.style.display = 'flex';
+					document.getElementById('prix-propose').focus();
+				});
+			}
+
+			if (btnAcheterMaintenant) {
+				btnAcheterMaintenant.addEventListener('click', function() {
+					modalConfirmerAchat.style.display = 'flex';
+				});
+			}
+
+			if (btnAnnulerNegociation) {
+				btnAnnulerNegociation.addEventListener('click', function() {
+					modalNegocierPrix.style.display = 'none';
+					formNegocierPrix.reset();
+				});
+			}
+
+			if (btnAnnulerAchat) {
+				btnAnnulerAchat.addEventListener('click', function() {
+					modalConfirmerAchat.style.display = 'none';
+				});
+			}
+
+			if (formNegocierPrix) {
+				formNegocierPrix.addEventListener('submit', function(e) {
+					e.preventDefault();
+					envoyerNegociation();
+				});
+			}
+
+			if (btnConfirmerAchat) {
+				btnConfirmerAchat.addEventListener('click', function() {
+					confirmerAchat();
+				});
+			}
+
+			// Fermer les modales en cliquant à l'extérieur
+			[modalNegocierPrix, modalConfirmerAchat].forEach(modal => {
+				if (modal) {
+					modal.addEventListener('click', function(e) {
+						if (e.target === modal) {
+							modal.style.display = 'none';
+							if (modal === modalNegocierPrix) {
+								formNegocierPrix.reset();
+							}
+						}
+					});
+				}
+			});
+
+			// Gestion des boutons d'acceptation/refus de proposition
+			document.addEventListener('click', function(e) {
+				if (e.target.classList.contains('btn-accepter-proposition')) {
+					const messageId = e.target.getAttribute('data-message-id');
+					const conversationId = e.target.getAttribute('data-conversation-id');
+					accepterProposition(messageId, conversationId, e.target);
+				}
+				
+				if (e.target.classList.contains('btn-refuser-proposition')) {
+					const messageId = e.target.getAttribute('data-message-id');
+					const conversationId = e.target.getAttribute('data-conversation-id');
+					refuserProposition(messageId, conversationId, e.target);
+				}
+			});
+		}
+
+		function envoyerNegociation() {
+			const prixPropose = document.getElementById('prix-propose').value;
+			const messageNegociation = document.getElementById('message-negociation').value;
+			
+			if (!prixPropose || parseFloat(prixPropose) <= 0) {
+				showNotification('Veuillez saisir un prix valide', 'error');
+				return;
+			}
+
+			const prixMax = {{ conversation.produit.prixInitial }};
+			if (parseFloat(prixPropose) > prixMax) {
+				showNotification('Le prix proposé ne peut pas être supérieur au prix initial', 'error');
+				return;
+			}
+
+			// Construire le message de négociation
+			let contenuMessage = `Je vous propose ${parseFloat(prixPropose).toFixed(2).replace('.', ',')} €`;
+			if (messageNegociation.trim()) {
+				contenuMessage += `\n\n${messageNegociation.trim()}`;
+			}
+
+			// Envoyer comme message normal
+			fetch('{{ path('app_messages_envoyer') }}', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					'X-Requested-With': 'XMLHttpRequest'
+				},
+				body: JSON.stringify({
+					conversationId: conversationId,
+					contenu: contenuMessage,
+					type: 'negociation',
+					prixPropose: parseFloat(prixPropose)
+				})
+			})
+			.then(response => response.json())
+			.then(data => {
+				if (data.success) {
+					// Fermer la modale et réinitialiser le formulaire
+					document.getElementById('modal-negocier-prix').style.display = 'none';
+					document.getElementById('form-negocier-prix').reset();
+					
+					// Ajouter le message à la conversation
+					ajouterMessageDansConversation(data.message, true);
+					
+					// Faire défiler vers le bas
+					scrollToBottom();
+					
+					// Mettre à jour le dernier message ID
+					dernierMessageId = data.message.id;
+					
+					showNotification('Proposition de prix envoyée !');
+				} else {
+					showNotification('Erreur lors de l\'envoi de la proposition', 'error');
+				}
+			})
+			.catch(error => {
+				console.error('Erreur:', error);
+				showNotification('Erreur de communication', 'error');
+			});
+		}
+
+		function confirmerAchat() {
+			if (!confirm('Êtes-vous sûr de vouloir acheter ce produit ? Cette action est irréversible.')) {
+				return;
+			}
+
+			const btnConfirmerAchat = document.getElementById('btn-confirmer-achat');
+			btnConfirmerAchat.disabled = true;
+			btnConfirmerAchat.textContent = 'Traitement...';
+
+			fetch('{{ path('app_messages_acheter_produit') }}', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					'X-Requested-With': 'XMLHttpRequest'
+				},
+				body: JSON.stringify({
+					conversationId: conversationId,
+					produitId: {{ conversation.produit.id }}
+				})
+			})
+			.then(response => response.json())
+			.then(data => {
+				if (data.success) {
+					// Fermer la modale
+					document.getElementById('modal-confirmer-achat').style.display = 'none';
+					
+					// Mettre à jour l'état du produit en temps réel
+					updateProduitStatus('Vendu');
+					
+					// Masquer les boutons d'achat/négociation
+					hideAchatButtons();
+					
+					// Ajouter le message de confirmation en temps réel
+					if (data.messageConfirmation) {
+						ajouterMessageDansConversation(data.messageConfirmation, true);
+						scrollToBottom();
+						dernierMessageId = Math.max(dernierMessageId, data.messageConfirmation.id);
+					}
+					
+					showNotification('Achat confirmé ! Le produit est maintenant vendu.');
+				} else {
+					showNotification(data.message || 'Erreur lors de l\'achat', 'error');
+				}
+			})
+			.catch(error => {
+				console.error('Erreur:', error);
+				showNotification('Erreur de communication', 'error');
+			})
+			.finally(() => {
+				btnConfirmerAchat.disabled = false;
+				btnConfirmerAchat.textContent = 'Confirmer l\'achat';
+			});
+		}
+
+		function accepterProposition(messageId, conversationId, buttonElement) {
+			if (!confirm('Êtes-vous sûr de vouloir accepter cette proposition de prix ?')) {
+				return;
+			}
+
+			const originalText = buttonElement.textContent;
+			buttonElement.disabled = true;
+			buttonElement.textContent = 'Acceptation...';
+
+			fetch('{{ path('app_messages_repondre_proposition') }}', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					'X-Requested-With': 'XMLHttpRequest'
+				},
+				body: JSON.stringify({
+					messageId: messageId,
+					conversationId: conversationId,
+					reponse: 'accepter'
+				})
+			})
+			.then(response => response.json())
+			.then(data => {
+				if (data.success) {
+					// Supprimer les boutons d'action et ajouter un indicateur d'acceptation
+					const buttonContainer = buttonElement.parentElement;
+					buttonContainer.innerHTML = '<span class="text-emerald-600 text-xs font-medium">✓ Proposition acceptée</span>';
+					
+					// Mettre à jour l'état du produit dans l'en-tête en temps réel
+					updateProduitStatus('Vendu');
+					
+					// Masquer les boutons d'achat/négociation
+					hideAchatButtons();
+					
+					// Ajouter le message de confirmation en temps réel
+					if (data.messageConfirmation) {
+						ajouterMessageDansConversation(data.messageConfirmation, false);
+						scrollToBottom();
+						dernierMessageId = Math.max(dernierMessageId, data.messageConfirmation.id);
+					}
+					
+					showNotification('Proposition acceptée ! Le produit est maintenant vendu à ce prix.');
+				} else {
+					showNotification(data.message || 'Erreur lors de l\'acceptation', 'error');
+					buttonElement.disabled = false;
+					buttonElement.textContent = originalText;
+				}
+			})
+			.catch(error => {
+				console.error('Erreur:', error);
+				showNotification('Erreur de communication', 'error');
+				buttonElement.disabled = false;
+				buttonElement.textContent = originalText;
+			});
+		}
+
+		function refuserProposition(messageId, conversationId, buttonElement) {
+			if (!confirm('Êtes-vous sûr de vouloir refuser cette proposition de prix ?')) {
+				return;
+			}
+
+			const originalText = buttonElement.textContent;
+			buttonElement.disabled = true;
+			buttonElement.textContent = 'Refus...';
+
+			fetch('{{ path('app_messages_repondre_proposition') }}', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					'X-Requested-With': 'XMLHttpRequest'
+				},
+				body: JSON.stringify({
+					messageId: messageId,
+					conversationId: conversationId,
+					reponse: 'refuser'
+				})
+			})
+			.then(response => response.json())
+			.then(data => {
+				if (data.success) {
+					// Supprimer les boutons d'action et ajouter un indicateur de refus
+					const buttonContainer = buttonElement.parentElement;
+					buttonContainer.innerHTML = '<span class="text-red-600 text-xs font-medium">✗ Proposition refusée</span>';
+					
+					// Ajouter le message de refus en temps réel
+					if (data.messageRefus) {
+						ajouterMessageDansConversation(data.messageRefus, false);
+						scrollToBottom();
+						dernierMessageId = Math.max(dernierMessageId, data.messageRefus.id);
+					}
+					
+					showNotification('Proposition refusée.');
+				} else {
+					showNotification(data.message || 'Erreur lors du refus', 'error');
+					buttonElement.disabled = false;
+					buttonElement.textContent = originalText;
+				}
+			})
+			.catch(error => {
+				console.error('Erreur:', error);
+				showNotification('Erreur de communication', 'error');
+				buttonElement.disabled = false;
+				buttonElement.textContent = originalText;
+			});
+		}
+
+		// Fonctions utilitaires pour la mise à jour en temps réel
+		function updateProduitStatus(nouvelEtat) {
+			// Mettre à jour le badge d'état
+			const statusBadge = document.querySelector('span.inline-flex.items-center');
+			if (statusBadge) {
+				statusBadge.textContent = nouvelEtat;
+				// Changer les classes CSS selon l'état
+				statusBadge.className = statusBadge.className.replace(/bg-\w+-100/g, '').replace(/text-\w+-800/g, '');
+				statusBadge.classList.add('inline-flex', 'items-center', 'px-2.5', 'py-0.5', 'rounded-full', 'text-xs', 'font-medium');
+				if (nouvelEtat === 'Vendu') {
+					statusBadge.classList.add('bg-red-100', 'text-red-800');
+				} else if (nouvelEtat === 'Disponible') {
+					statusBadge.classList.add('bg-green-100', 'text-green-800');
+				} else {
+					statusBadge.classList.add('bg-gray-100', 'text-gray-800');
+				}
+			}
+		}
+
+		function hideAchatButtons() {
+			// Masquer les boutons d'achat et de négociation
+			const btnNegocierPrix = document.getElementById('btn-negocier-prix');
+			const btnAcheterMaintenant = document.getElementById('btn-acheter-maintenant');
+			
+			if (btnNegocierPrix || btnAcheterMaintenant) {
+				// Trouver le conteneur parent des boutons
+				const buttonContainer = btnNegocierPrix ? btnNegocierPrix.parentElement : btnAcheterMaintenant.parentElement;
+				if (buttonContainer) {
+					buttonContainer.innerHTML = '<div class="text-center px-4 py-2 bg-red-50 text-red-700 rounded-lg"><span class="font-medium">Produit vendu</span></div>';
+				}
+			}
+		}
+
+		function updatePrixProduit(nouveauPrix) {
+			// Mettre à jour le prix affiché
+			const prixElement = document.querySelector('.text-2xl.font-bold.text-emerald-600');
+			if (prixElement && nouveauPrix) {
+				prixElement.textContent = nouveauPrix.toFixed(2).replace('.', ',') + ' €';
+			}
+		}
+	</script>
+{% endblock %}

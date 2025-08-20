@@ -32,6 +32,9 @@ class RegistrationController extends AbstractController
             // encode the plain password
             $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
 
+            // Définir la date de création du compte
+            $user->setCreatedAt(new \DateTime());
+
             // Créer la relation avec le rôle avant de persister
             $userRole = $entityManager->getRepository(Role::class)->find(2);
             if ($userRole) {

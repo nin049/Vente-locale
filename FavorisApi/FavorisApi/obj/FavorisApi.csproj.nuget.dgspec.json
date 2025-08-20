@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "/Users/nonolezozo/Documents/Code/Ecole/Symfony/blog-v2/FavorisApi/FavorisApi/FavorisApi.csproj": {}
+    "/Users/nonolezozo/Documents/Code/Ecole/Symfony/blog V2/FavorisApi/FavorisApi/FavorisApi.csproj": {}
   },
   "projects": {
-    "/Users/nonolezozo/Documents/Code/Ecole/Symfony/blog-v2/FavorisApi/FavorisApi/FavorisApi.csproj": {
+    "/Users/nonolezozo/Documents/Code/Ecole/Symfony/blog V2/FavorisApi/FavorisApi/FavorisApi.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/Users/nonolezozo/Documents/Code/Ecole/Symfony/blog-v2/FavorisApi/FavorisApi/FavorisApi.csproj",
+        "projectUniqueName": "/Users/nonolezozo/Documents/Code/Ecole/Symfony/blog V2/FavorisApi/FavorisApi/FavorisApi.csproj",
         "projectName": "FavorisApi",
-        "projectPath": "/Users/nonolezozo/Documents/Code/Ecole/Symfony/blog-v2/FavorisApi/FavorisApi/FavorisApi.csproj",
+        "projectPath": "/Users/nonolezozo/Documents/Code/Ecole/Symfony/blog V2/FavorisApi/FavorisApi/FavorisApi.csproj",
         "packagesPath": "/Users/nonolezozo/.nuget/packages/",
-        "outputPath": "/Users/nonolezozo/Documents/Code/Ecole/Symfony/blog-v2/FavorisApi/FavorisApi/obj/",
+        "outputPath": "/Users/nonolezozo/Documents/Code/Ecole/Symfony/blog V2/FavorisApi/FavorisApi/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "/Users/nonolezozo/.nuget/NuGet/NuGet.Config"

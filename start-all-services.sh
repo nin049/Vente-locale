@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# Script pour lancer Symfony et l'API .NET en parallèle
+# Script pour lancer Symfony, l'API .NET et l'API Java en parallèle
 # Auteur: Assistant
-# Date: 11 août 2025
+# Date: 14 août 2025
 
 # Couleurs pour l'affichage
 GREEN='\033[0;32m'
@@ -14,12 +14,15 @@ NC='\033[0m' # No Color
 # Variables
 SYMFONY_PORT=8000
 DOTNET_PORT=5291
-PROJECT_DIR="/Users/nonolezozo/Documents/Code/Ecole/Symfony/blog-v2"
+JAVA_PORT=8083
+PROJECT_DIR="/Users/nonolezozo/Documents/Code/Ecole/Symfony/blog V2"
 DOTNET_DIR="$PROJECT_DIR/FavorisApi/FavorisApi"
+JAVA_DIR="$PROJECT_DIR/demo-api"
 
 # PIDs des processus
 SYMFONY_PID=""
 DOTNET_PID=""
+JAVA_PID=""
 
 # Fonction pour nettoyer à la sortie
 cleanup() {
@@ -36,9 +39,15 @@ cleanup() {
         kill $DOTNET_PID 2>/dev/null
     fi
     
+    if [ ! -z "$JAVA_PID" ]; then
+        echo -e "${BLUE}Arrêt de l'API Java (PID: $JAVA_PID)${NC}"
+        kill $JAVA_PID 2>/dev/null
+    fi
+    
     # Nettoyer les processus restants sur les ports
     lsof -ti:$SYMFONY_PORT | xargs kill -9 2>/dev/null
     lsof -ti:$DOTNET_PORT | xargs kill -9 2>/dev/null
+    lsof -ti:$JAVA_PORT | xargs kill -9 2>/dev/null
     
     echo -e "${GREEN}✅ Services arrêtés proprement${NC}"
     exit 0
@@ -62,6 +71,31 @@ fi
 if [ ! -d "$DOTNET_DIR" ]; then
     echo -e "${RED}❌ Répertoire de l'API .NET non trouvé: $DOTNET_DIR${NC}"
     exit 1
+fi
+
+if [ ! -d "$JAVA_DIR" ]; then
+    echo -e "${RED}❌ Répertoire de l'API Java non trouvé: $JAVA_DIR${NC}"
+    exit 1
+fi
+
+# Vérifier que Java est installé
+if ! command -v java &> /dev/null; then
+    echo -e "${RED}❌ Java n'est pas installé${NC}"
+    echo "Installez-le depuis: https://openjdk.org/"
+    exit 1
+fi
+
+# Vérifier que le fichier WAR existe
+JAVA_WAR="$JAVA_DIR/target/demo-api.war"
+if [ ! -f "$JAVA_WAR" ]; then
+    echo -e "${YELLOW}⚠️  Fichier WAR non trouvé: $JAVA_WAR${NC}"
+    echo "Compilation de l'API Java..."
+    cd "$JAVA_DIR"
+    mvn clean package -q
+    if [ $? -ne 0 ]; then
+        echo -e "${RED}❌ Erreur lors de la compilation de l'API Java${NC}"
+        exit 1
+    fi
 fi
 
 # Vérifier que .NET est installé
@@ -97,8 +131,38 @@ if lsof -Pi :$DOTNET_PORT -sTCP:LISTEN -t >/dev/null 2>&1; then
     exit 1
 fi
 
+if lsof -Pi :$JAVA_PORT -sTCP:LISTEN -t >/dev/null 2>&1; then
+    echo -e "${RED}❌ Port $JAVA_PORT déjà utilisé${NC}"
+    exit 1
+fi
+
 echo -e "${GREEN}✅ Vérifications terminées${NC}"
 echo ""
+
+# Démarrer l'API Java
+echo -e "${BLUE}☕ Démarrage de l'API Java...${NC}"
+cd "$JAVA_DIR"
+
+# Démarrer l'API Java en arrière-plan
+java -jar payara-micro.jar --deploy target/demo-api.war --port $JAVA_PORT > /tmp/java-api.log 2>&1 &
+JAVA_PID=$!
+
+# Attendre que l'API Java soit prête
+echo -e "${BLUE}⏳ Attente du démarrage de l'API Java...${NC}"
+for i in {1..45}; do
+    if curl -s http://localhost:$JAVA_PORT/demo-api/api/avis >/dev/null 2>&1; then
+        echo -e "${GREEN}✅ API Java démarrée sur http://localhost:$JAVA_PORT${NC}"
+        break
+    fi
+    sleep 1
+    if [ $i -eq 45 ]; then
+        echo -e "${RED}❌ Timeout: l'API Java n'a pas démarré${NC}"
+        echo "Logs de l'API Java:"
+        tail -20 /tmp/java-api.log
+        cleanup
+        exit 1
+    fi
+done
 
 # Démarrer l'API .NET
 echo -e "${BLUE}🔧 Démarrage de l'API .NET...${NC}"
@@ -168,6 +232,16 @@ done
 # Tester l'intégration
 echo ""
 echo -e "${BLUE}🧪 Test de l'intégration...${NC}"
+
+# Test API Java
+JAVA_TEST=$(curl -s http://localhost:$JAVA_PORT/demo-api/api/avis/7 2>/dev/null)
+if echo "$JAVA_TEST" | grep -q "nombreAvis"; then
+    echo -e "${GREEN}✅ API Java Avis fonctionnelle${NC}"
+else
+    echo -e "${YELLOW}⚠️  API Java Avis : problème de connexion${NC}"
+fi
+
+# Test API .NET
 INTEGRATION_TEST=$(curl -s http://localhost:$SYMFONY_PORT/api/test-favoris/status)
 if echo "$INTEGRATION_TEST" | grep -q "api_disponible.*true"; then
     echo -e "${GREEN}✅ Intégration Symfony ↔ API .NET fonctionnelle${NC}"
@@ -187,19 +261,26 @@ echo "│     URL: http://localhost:$SYMFONY_PORT               │"
 echo "│     Pages disponibles:                      │"
 echo "│     • http://localhost:$SYMFONY_PORT/annonces        │"
 echo "│     • http://localhost:$SYMFONY_PORT/favoris         │"
+echo "│     • http://localhost:$SYMFONY_PORT/compte          │"
+echo "│                                             │"
+echo "│  ☕ API Java Avis                          │"
+echo "│     URL: http://localhost:$JAVA_PORT               │"
+echo "│     API: http://localhost:$JAVA_PORT/demo-api/api/   │"
 echo "│                                             │"
 echo "│  🔧 API .NET Favoris                       │"
 echo "│     URL: http://localhost:$DOTNET_PORT               │"
 echo "│     Swagger: http://localhost:$DOTNET_PORT/swagger   │"
 echo "│                                             │"
 echo "│  🧪 Tests d'intégration                    │"
-echo "│     Status: http://localhost:$SYMFONY_PORT/api/test-favoris/status │"
+echo "│     Java: http://localhost:$JAVA_PORT/demo-api/api/avis/7 │"
+echo "│     .NET: http://localhost:$SYMFONY_PORT/api/test-favoris/status │"
 echo "└─────────────────────────────────────────────┘"
 echo ""
 echo -e "${YELLOW}💡 Conseils d'utilisation:${NC}"
-echo "• Connectez-vous sur Symfony pour tester les favoris"
+echo "• Connectez-vous sur Symfony pour tester les favoris et avis"
+echo "• Utilisez l'API Java pour gérer les avis (notation des vendeurs)"
 echo "• Utilisez Swagger pour tester directement l'API .NET"
-echo "• Les logs sont dans /tmp/symfony.log et /tmp/dotnet.log"
+echo "• Les logs sont dans /tmp/symfony.log, /tmp/dotnet.log et /tmp/java-api.log"
 echo ""
 echo -e "${RED}⚠️  Appuyez sur Ctrl+C pour arrêter tous les services${NC}"
 echo ""
@@ -215,6 +296,12 @@ while true; do
     
     if ! kill -0 $DOTNET_PID 2>/dev/null; then
         echo -e "${RED}❌ L'API .NET s'est arrêtée de manière inattendue${NC}"
+        cleanup
+        exit 1
+    fi
+    
+    if ! kill -0 $JAVA_PID 2>/dev/null; then
+        echo -e "${RED}❌ L'API Java s'est arrêtée de manière inattendue${NC}"
         cleanup
         exit 1
     fi

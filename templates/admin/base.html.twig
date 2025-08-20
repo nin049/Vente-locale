@@ -1,0 +1,383 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration - {{ parent() }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Fix URGENT pour les soulignements dans la navbar */
+        nav a {
+            text-decoration: none !important;
+            text-decoration-line: none !important;
+            text-underline-offset: unset !important;
+            border-bottom: none !important;
+        }
+        
+        nav a:hover, nav a:focus, nav a:visited, nav a:active {
+            text-decoration: none !important;
+            text-decoration-line: none !important;
+            border-bottom: none !important;
+        }
+        
+        /* Supprimer le soulignement par défaut de Bootstrap sur TOUS les liens de la navbar */
+        nav .nav-link, nav a.nav-link {
+            text-decoration: none !important;
+        }
+        
+        /* Fix pour la navbar qui utilise Tailwind */
+        nav {
+            position: relative !important;
+            z-index: 1050 !important;
+        }
+        
+        /* Restaurer les styles Tailwind pour la navbar */
+        nav .group:hover .opacity-0 {
+            opacity: 1 !important;
+        }
+        
+        nav .group:hover .invisible {
+            visibility: visible !important;
+        }
+        
+        nav .transition-colors {
+            transition: color 0.2s ease !important;
+        }
+        
+        nav .transition-all {
+            transition: all 0.2s ease !important;
+        }
+        
+        nav .hover\:text-indigo-600:hover {
+            color: #4f46e5 !important;
+        }
+        
+        nav .hover\:bg-gray-50:hover {
+            background-color: #f9fafb !important;
+        }
+        
+        nav .hover\:bg-red-50:hover {
+            background-color: #fef2f2 !important;
+        }
+        
+        nav .hover\:bg-indigo-700:hover {
+            background-color: #4338ca !important;
+        }
+        
+        nav .hover\:opacity-80:hover {
+            opacity: 0.8 !important;
+        }
+        
+        nav .hover\:bg-gray-100:hover {
+            background-color: #f3f4f6 !important;
+        }
+        
+        /* Empêcher Bootstrap de casser les roundeds et autres classes Tailwind de la navbar */
+        nav .rounded-lg {
+            border-radius: 0.5rem !important;
+        }
+        
+        nav .rounded-full {
+            border-radius: 9999px !important;
+        }
+        
+        nav .shadow-lg {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
+        }
+        
+        /* Styles admin spécifiques */
+        .admin-sidebar {
+            min-height: calc(100vh - 56px);
+            background-color: #f8f9fa;
+            border-right: 1px solid #dee2e6;
+            transition: transform 0.3s ease;
+        }
+        
+        .admin-content {
+            min-height: calc(100vh - 56px);
+        }
+        
+        .stat-card {
+            transition: transform 0.2s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .badge-status {
+            font-size: 0.875rem;
+        }
+        
+        .table-admin {
+            font-size: 0.9rem;
+        }
+        
+        .btn-action {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .admin-nav-link {
+            color: #6c757d;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            display: block;
+            border-radius: 0.25rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .admin-nav-link:hover,
+        .admin-nav-link.active {
+            background-color: #007bff;
+            color: white;
+        }
+        
+        /* Styles responsive */
+        @media (max-width: 768px) {
+            .admin-sidebar {
+                position: fixed;
+                top: 56px;
+                left: -100%;
+                width: 280px;
+                height: calc(100vh - 56px);
+                z-index: 1040;
+                box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            }
+            
+            .admin-sidebar.show {
+                left: 0;
+                transform: translateX(0);
+            }
+            
+            .admin-content {
+                margin-left: 0;
+                width: 100%;
+            }
+            
+            .admin-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0,0,0,0.5);
+                z-index: 1039;
+                display: none;
+            }
+            
+            .admin-overlay.show {
+                display: block;
+            }
+            
+            .table-responsive {
+                font-size: 0.8rem;
+            }
+            
+            .btn-action {
+                padding: 0.2rem 0.4rem;
+                font-size: 0.75rem;
+            }
+            
+            .stat-card h2 {
+                font-size: 1.5rem;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .admin-content .p-4 {
+                padding: 1rem !important;
+            }
+            
+            .card-body {
+                padding: 1rem;
+            }
+            
+            .btn-group .btn {
+                font-size: 0.7rem;
+                padding: 0.2rem 0.3rem;
+            }
+            
+            .table-admin {
+                font-size: 0.75rem;
+            }
+            
+            .stat-card .card-body {
+                padding: 0.75rem;
+            }
+            
+            .stat-card h2 {
+                font-size: 1.25rem;
+            }
+        }
+        
+        /* Menu burger */
+        .admin-menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: #6c757d;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+        
+        @media (max-width: 768px) {
+            .admin-menu-toggle {
+                display: block;
+            }
+        }
+        
+        /* Amélioration des tableaux sur mobile */
+        @media (max-width: 768px) {
+            .table-responsive {
+                border: none;
+            }
+            
+            .table-responsive table,
+            .table-responsive thead,
+            .table-responsive tbody,
+            .table-responsive th,
+            .table-responsive td,
+            .table-responsive tr {
+                display: block;
+            }
+            
+            .table-responsive thead tr {
+                position: absolute;
+                top: -9999px;
+                left: -9999px;
+            }
+            
+            .table-responsive tr {
+                border: 1px solid #ccc;
+                margin-bottom: 1rem;
+                padding: 0.5rem;
+                border-radius: 0.25rem;
+                background: white;
+            }
+            
+            .table-responsive td {
+                border: none;
+                border-bottom: 1px solid #eee;
+                position: relative;
+                padding-left: 50% !important;
+                padding-top: 0.5rem;
+                padding-bottom: 0.5rem;
+            }
+            
+            .table-responsive td:before {
+                content: attr(data-label);
+                position: absolute;
+                left: 6px;
+                width: 45%;
+                padding-right: 10px;
+                white-space: nowrap;
+                font-weight: bold;
+                color: #666;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <!-- Bootstrap JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% endblock %}
+
+{% block body %}
+<div class="admin-overlay" id="admin-overlay"></div>
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 admin-sidebar p-3" id="admin-sidebar">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Administration</h5>
+                <button class="admin-menu-toggle d-md-none" id="sidebar-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <nav class="nav flex-column">
+                <a class="admin-nav-link {{ app.request.get('_route') == 'admin_dashboard' ? 'active' : '' }}" 
+                   href="{{ path('admin_dashboard') }}">
+                    <i class="fas fa-tachometer-alt me-2"></i>Tableau de bord
+                </a>
+                <a class="admin-nav-link {{ app.request.get('_route') starts with 'admin_signalement' ? 'active' : '' }}" 
+                   href="{{ path('admin_signalements') }}">
+                    <i class="fas fa-flag me-2"></i>Signalements
+                </a>
+            </nav>
+        </div>
+        
+        <!-- Contenu principal -->
+        <div class="col-md-9 col-lg-10 admin-content">
+            <div class="p-4">
+                <!-- Header mobile avec menu burger -->
+                <div class="d-flex justify-content-between align-items-center d-md-none mb-3">
+                    <button class="admin-menu-toggle" id="sidebar-toggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h6 class="mb-0">Administration</h6>
+                    <div></div>
+                </div>
+                
+                <!-- Messages flash -->
+                {% for type, messages in app.flashes %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ type == 'error' ? 'danger' : type }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endfor %}
+                
+                {% block admin_content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const sidebarToggle = document.getElementById('sidebar-toggle');
+    const sidebarClose = document.getElementById('sidebar-close');
+    const sidebar = document.getElementById('admin-sidebar');
+    const overlay = document.getElementById('admin-overlay');
+    
+    function showSidebar() {
+        sidebar.classList.add('show');
+        overlay.classList.add('show');
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function hideSidebar() {
+        sidebar.classList.remove('show');
+        overlay.classList.remove('show');
+        document.body.style.overflow = '';
+    }
+    
+    if (sidebarToggle) {
+        sidebarToggle.addEventListener('click', showSidebar);
+    }
+    
+    if (sidebarClose) {
+        sidebarClose.addEventListener('click', hideSidebar);
+    }
+    
+    if (overlay) {
+        overlay.addEventListener('click', hideSidebar);
+    }
+    
+    // Fermer la sidebar sur redimensionnement de l'écran
+    window.addEventListener('resize', function() {
+        if (window.innerWidth >= 768) {
+            hideSidebar();
+        }
+    });
+});
+</script>
+{% endblock %}

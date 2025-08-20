@@ -1,0 +1,13 @@
+com/demo/dto/User.class
+com/demo/Article.class
+com/demo/AvisResource$SuccessMessage.class
+com/demo/Avis.class
+com/demo/HelloResource.class
+com/demo/AvisResource$ErrorMessage.class
+com/demo/AvisResource$AvisStats.class
+com/demo/UserResource.class
+com/demo/ArticleResource.class
+com/demo/UserResource$ResponseMessage.class
+com/demo/AvisResource.class
+com/demo/HelloResource$Message.class
+com/demo/DemoApplication.class

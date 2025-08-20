@@ -1,0 +1,260 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Recherche - VenteLocale{% endblock %}
+
+{% block body %}
+<div class="min-h-screen bg-gray-50">
+    <div class="max-w-6xl mx-auto px-6 py-8">
+        
+        {% if adresse_manquante is defined and adresse_manquante %}
+            <!-- Message d'information pour encourager à renseigner l'adresse -->
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-8">
+                <div class="flex items-start">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-info-circle text-blue-400 text-2xl"></i>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <h3 class="text-base font-medium text-blue-800 mb-2">
+                            Recherche élargie activée
+                        </h3>
+                        <div class="text-sm text-blue-700 mb-4">
+                            <p>
+                                Vous recherchez actuellement dans toutes les annonces disponibles. 
+                                Pour une recherche plus précise et voir uniquement les résultats de votre ville, 
+                                renseignez votre adresse dans votre profil.
+                            </p>
+                        </div>
+                        <a href="{{ path('app_compte_adresse') }}" 
+                           class="text-sm bg-blue-100 hover:bg-blue-200 text-blue-800 font-medium py-2 px-4 rounded transition-colors">
+                            <i class="fas fa-map-marker-alt mr-2"></i>Renseigner mon adresse
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+            <!-- En-tête de recherche -->
+            <div class="bg-white rounded-lg shadow-sm p-6 mb-8">
+                <h1 class="text-2xl font-bold text-gray-900 mb-2">Rechercher</h1>
+                {% if ville_utilisateur is defined and ville_utilisateur %}
+                    <p class="text-sm text-gray-600 mb-4">
+                        <i class="fas fa-map-marker-alt mr-1"></i>
+                        Recherche limitée aux annonces de <strong>{{ ville_utilisateur }}</strong>
+                    </p>
+                {% elseif adresse_manquante is defined and adresse_manquante %}
+                    <p class="text-sm text-gray-600 mb-4">
+                        <i class="fas fa-globe mr-1"></i>
+                        Recherche dans <strong>toutes les annonces</strong>
+                    </p>
+                {% endif %}
+                
+                <!-- Barre de recherche principale -->
+                <form method="GET" action="{{ path('app_recherche') }}" class="mb-6">
+                    <div class="flex gap-4">
+                        <div class="flex-1 relative">
+                            <input 
+                                type="text" 
+                                name="q" 
+                                value="{{ query }}"
+                                placeholder="Rechercher des annonces ou des profils..."
+                                class="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                id="search-input"
+                                autocomplete="off"
+                            >
+                            <div class="absolute inset-y-0 right-0 flex items-center pr-4">
+                                <i class="fas fa-search text-gray-400"></i>
+                            </div>
+                            
+                            <!-- Suggestions dropdown -->
+                            <div id="suggestions-dropdown" class="absolute top-full left-0 right-0 bg-white border border-gray-300 rounded-lg shadow-lg mt-1 hidden z-50">
+                                <!-- Les suggestions seront ajoutées ici via JavaScript -->
+                            </div>
+                        </div>
+                        
+                        <!-- Filtre de type -->
+                        <select name="type" class="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            <option value="all" {{ type == 'all' ? 'selected' : '' }}>Tout</option>
+                            <option value="annonces" {{ type == 'annonces' ? 'selected' : '' }}>Annonces</option>
+                            <option value="profils" {{ type == 'profils' ? 'selected' : '' }}>Profils</option>
+                        </select>
+                        
+                        <button type="submit" class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
+                            <i class="fas fa-search mr-2"></i>Rechercher
+                        </button>
+                    </div>
+                </form>
+                
+                {% if query %}
+                    <div class="text-sm text-gray-600">
+                        {% if pagination.total_items > 0 %}
+                            {{ pagination.total_items }} résultat(s) trouvé(s) pour "{{ query }}"
+                            {% if adresse_manquante is defined and adresse_manquante %}
+                                <span class="text-blue-600">(recherche élargie)</span>
+                            {% endif %}
+                        {% else %}
+                            Aucun résultat trouvé pour "{{ query }}"
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+
+            {% if query and pagination.total_items > 0 %}
+                <!-- Résultats de recherche -->
+                <div class="space-y-8">
+                    
+                    <!-- Annonces -->
+                    {% if resultats.annonces is defined and resultats.annonces|length > 0 %}
+                        <div class="bg-white rounded-lg shadow-sm p-6">
+                            <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center">
+                                <i class="fas fa-tag mr-2 text-indigo-600"></i>
+                                Annonces ({{ resultats.annonces|length }})
+                            </h2>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                {% for annonce in resultats.annonces %}
+                                    <div class="bg-gray-50 rounded-lg overflow-hidden hover:shadow-md transition-shadow">
+                                        {% if annonce.images and annonce.images|length > 0 %}
+                                            <div class="h-48 bg-gray-200 overflow-hidden">
+                                                <img src="{{ asset('uploads/' ~ annonce.images[0]) }}" 
+                                                     alt="{{ annonce.nom }}" 
+                                                     class="w-full h-full object-cover">
+                                            </div>
+                                        {% else %}
+                                            <div class="h-48 bg-gray-200 flex items-center justify-center">
+                                                <i class="fas fa-image text-gray-400 text-3xl"></i>
+                                            </div>
+                                        {% endif %}
+                                        
+                                        <div class="p-4">
+                                            <h3 class="font-semibold text-gray-900 mb-2">{{ annonce.nom }}</h3>
+                                            <p class="text-gray-600 text-sm mb-3 line-clamp-2">{{ annonce.description|slice(0, 100) }}...</p>
+                                            <div class="flex justify-between items-center">
+                                                <span class="text-lg font-bold text-indigo-600">{{ annonce.prixInitial }}€</span>
+                                                <a href="{{ path('app_annonce_details', {id: annonce.id}) }}" 
+                                                   class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">
+                                                    Voir détails
+                                                </a>
+                                            </div>
+                                            
+                                            {% set proprietaire = null %}
+                                            {% if annonce.appartients|length > 0 %}
+                                                {% set proprietaire = annonce.appartients.first.utilisateur %}
+                                            {% endif %}
+                                            
+                                            {% if proprietaire %}
+                                                <div class="mt-3 pt-3 border-t border-gray-200">
+                                                    <p class="text-xs text-gray-500">
+                                                        Par <a href="{{ path('app_profil_public', {id: proprietaire.id}) }}" 
+                                                               class="text-indigo-600 hover:text-indigo-800">
+                                                            {{ proprietaire.prenom }} {{ proprietaire.nom }}
+                                                        </a>
+                                                    </p>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Profils -->
+                    {% if resultats.profils is defined and resultats.profils|length > 0 %}
+                        <div class="bg-white rounded-lg shadow-sm p-6">
+                            <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center">
+                                <i class="fas fa-users mr-2 text-indigo-600"></i>
+                                Profils ({{ resultats.profils|length }})
+                            </h2>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                {% for profil in resultats.profils %}
+                                    <div class="bg-gray-50 rounded-lg p-4 hover:shadow-md transition-shadow">
+                                        <div class="flex items-center space-x-4">
+                                            <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center">
+                                                <i class="fas fa-user text-lg"></i>
+                                            </div>
+                                            <div class="flex-1">
+                                                <h3 class="font-semibold text-gray-900">
+                                                    {{ profil.prenom }} {{ profil.nom }}
+                                                </h3>
+                                                <p class="text-gray-600 text-sm">Utilisateur</p>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mt-4 flex justify-between items-center">
+                                            <span class="text-sm text-gray-500">
+                                                {{ profil.appartients|length }} annonce(s)
+                                            </span>
+                                            <a href="{{ path('app_profil_public', {id: profil.id}) }}" 
+                                               class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">
+                                                Voir profil
+                                            </a>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Pagination -->
+                {% if pagination.total_pages > 1 %}
+                    <div class="mt-8 flex justify-center">
+                        <nav class="flex items-center space-x-2">
+                            {% if pagination.page_courante > 1 %}
+                                <a href="{{ path('app_recherche', {q: query, type: type, page: pagination.page_courante - 1}) }}" 
+                                   class="px-3 py-2 text-gray-500 hover:text-indigo-600 border border-gray-300 rounded">
+                                    Précédent
+                                </a>
+                            {% endif %}
+                            
+                            {% for page in range(max(1, pagination.page_courante - 2), min(pagination.total_pages, pagination.page_courante + 2)) %}
+                                {% if page == pagination.page_courante %}
+                                    <span class="px-3 py-2 bg-indigo-600 text-white rounded">{{ page }}</span>
+                                {% else %}
+                                    <a href="{{ path('app_recherche', {q: query, type: type, page: page}) }}" 
+                                       class="px-3 py-2 text-gray-500 hover:text-indigo-600 border border-gray-300 rounded">
+                                        {{ page }}
+                                    </a>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if pagination.page_courante < pagination.total_pages %}
+                                <a href="{{ path('app_recherche', {q: query, type: type, page: pagination.page_courante + 1}) }}" 
+                                   class="px-3 py-2 text-gray-500 hover:text-indigo-600 border border-gray-300 rounded">
+                                    Suivant
+                                </a>
+                            {% endif %}
+                        </nav>
+                    </div>
+                {% endif %}
+                
+            {% elseif query %}
+                <!-- Aucun résultat -->
+                <div class="bg-white rounded-lg shadow-sm p-8 text-center">
+                    <i class="fas fa-search text-gray-300 text-4xl mb-4"></i>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-2">Aucun résultat trouvé</h3>
+                    <p class="text-gray-600 mb-4">
+                        Nous n'avons trouvé aucun résultat pour "{{ query }}" dans votre ville.
+                    </p>
+                    <div class="text-sm text-gray-500">
+                        <p>Suggestions :</p>
+                        <ul class="mt-2 space-y-1">
+                            <li>• Vérifiez l'orthographe de votre recherche</li>
+                            <li>• Essayez des mots-clés plus généraux</li>
+                            <li>• Utilisez des synonymes</li>
+                        </ul>
+                    </div>
+                </div>
+            {% else %}
+                <!-- État initial sans recherche -->
+                <div class="bg-white rounded-lg shadow-sm p-8 text-center">
+                    <i class="fas fa-search text-gray-300 text-4xl mb-4"></i>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-2">Recherchez des annonces ou des profils</h3>
+                    <p class="text-gray-600">
+                        Utilisez la barre de recherche ci-dessus pour trouver des annonces ou des profils utilisateurs dans votre ville.
+                    </p>
+                </div>
+            {% endif %}
+    </div>
+</div>
+{% endblock %}

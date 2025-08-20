@@ -7,6 +7,7 @@ use App\Entity\Utilisateur;
 use App\Form\AdresseType;
 use App\Form\EditUtilisateurForm;
 use App\Repository\AppartientRepository;
+use App\Service\Api\AvisApiService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -19,9 +20,15 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 class CompteController extends AbstractController
 {
+    public function __construct(
+        private AvisApiService $avisApiService
+    ) {
+    }
+
     #[Route('/mon-compte', name: 'app_mon_compte')]
-    public function monCompte(AppartientRepository $appartientRepository): Response
+    public function monCompte(AppartientRepository $appartientRepository, EntityManagerInterface $entityManager): Response
     {
+        /** @var Utilisateur $user */
         $user = $this->getUser();
         
         // Récupérer les annonces de l'utilisateur via la table Appartient
@@ -29,10 +36,27 @@ class CompteController extends AbstractController
             ['utilisateur' => $user],
             ['dateAjout' => 'DESC'] // Trier par date d'ajout, les plus récentes en premier
         );
+
+        // Récupérer les avis de l'utilisateur
+        $avisStats = $this->avisApiService->getAvisByUtilisateur($user->getId());
+        
+        // Récupérer les achats de l'utilisateur (pour pouvoir laisser des avis)
+        $achats = $entityManager->getRepository(\App\Entity\Paiement::class)->createQueryBuilder('p')
+            ->leftJoin('p.produit', 'pr')
+            ->leftJoin('pr.appartients', 'a')
+            ->leftJoin('a.utilisateur', 'vendeur')
+            ->addSelect('pr', 'a', 'vendeur')
+            ->where('p.utilisateur = :user')
+            ->setParameter('user', $user)
+            ->orderBy('p.id', 'DESC')
+            ->getQuery()
+            ->getResult();
         
         return $this->render('compte/mon_compte.html.twig', [
             'user' => $user,
             'appartients' => $appartientsUser,
+            'avisStats' => $avisStats,
+            'achats' => $achats,
         ]);
     }
 

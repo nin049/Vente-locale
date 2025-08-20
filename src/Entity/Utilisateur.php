@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\UtilisateurRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
@@ -30,6 +31,9 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(length: 255)]
     private ?string $password = null;
+
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $createdAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'utilisateurs')]
     private ?Avis $avis = null;
@@ -67,6 +71,24 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: Favoris::class, mappedBy: 'utilisateur')]
     private Collection $favoris;
 
+    /**
+     * @var Collection<int, Conversation>
+     */
+    #[ORM\OneToMany(targetEntity: Conversation::class, mappedBy: 'acheteur')]
+    private Collection $conversationsAcheteur;
+
+    /**
+     * @var Collection<int, Conversation>
+     */
+    #[ORM\OneToMany(targetEntity: Conversation::class, mappedBy: 'vendeur')]
+    private Collection $conversationsVendeur;
+
+    /**
+     * @var Collection<int, Message>
+     */
+    #[ORM\OneToMany(targetEntity: Message::class, mappedBy: 'auteur')]
+    private Collection $messages;
+
     public function __construct()
     {
         $this->alertes = new ArrayCollection();
@@ -74,6 +96,9 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
         $this->possedes = new ArrayCollection();
         $this->appartients = new ArrayCollection();
         $this->favoris = new ArrayCollection();
+        $this->conversationsAcheteur = new ArrayCollection();
+        $this->conversationsVendeur = new ArrayCollection();
+        $this->messages = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -338,6 +363,137 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
                 $favori->setUtilisateur(null);
             }
         }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Conversation>
+     */
+    public function getConversationsAcheteur(): Collection
+    {
+        return $this->conversationsAcheteur;
+    }
+
+    public function addConversationsAcheteur(Conversation $conversation): static
+    {
+        if (!$this->conversationsAcheteur->contains($conversation)) {
+            $this->conversationsAcheteur->add($conversation);
+            $conversation->setAcheteur($this);
+        }
+
+        return $this;
+    }
+
+    public function removeConversationsAcheteur(Conversation $conversation): static
+    {
+        if ($this->conversationsAcheteur->removeElement($conversation)) {
+            if ($conversation->getAcheteur() === $this) {
+                $conversation->setAcheteur(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Conversation>
+     */
+    public function getConversationsVendeur(): Collection
+    {
+        return $this->conversationsVendeur;
+    }
+
+    public function addConversationsVendeur(Conversation $conversation): static
+    {
+        if (!$this->conversationsVendeur->contains($conversation)) {
+            $this->conversationsVendeur->add($conversation);
+            $conversation->setVendeur($this);
+        }
+
+        return $this;
+    }
+
+    public function removeConversationsVendeur(Conversation $conversation): static
+    {
+        if ($this->conversationsVendeur->removeElement($conversation)) {
+            if ($conversation->getVendeur() === $this) {
+                $conversation->setVendeur(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Message>
+     */
+    public function getMessages(): Collection
+    {
+        return $this->messages;
+    }
+
+    public function addMessage(Message $message): static
+    {
+        if (!$this->messages->contains($message)) {
+            $this->messages->add($message);
+            $message->setAuteur($this);
+        }
+
+        return $this;
+    }
+
+    public function removeMessage(Message $message): static
+    {
+        if ($this->messages->removeElement($message)) {
+            if ($message->getAuteur() === $this) {
+                $message->setAuteur(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * Obtenir toutes les conversations de l'utilisateur (acheteur + vendeur)
+     */
+    public function getToutesConversations(): array
+    {
+        $conversations = [];
+        
+        foreach ($this->conversationsAcheteur as $conversation) {
+            $conversations[] = $conversation;
+        }
+        
+        foreach ($this->conversationsVendeur as $conversation) {
+            $conversations[] = $conversation;
+        }
+        
+        return $conversations;
+    }
+
+    /**
+     * Compter le nombre total de messages non lus
+     */
+    public function getNombreMessagesNonLus(): int
+    {
+        $count = 0;
+        
+        foreach ($this->getToutesConversations() as $conversation) {
+            $count += $conversation->getNombreMessagesNonLus($this);
+        }
+        
+        return $count;
+    }
+
+    public function getCreatedAt(): ?\DateTimeInterface
+    {
+        return $this->createdAt;
+    }
+
+    public function setCreatedAt(\DateTimeInterface $createdAt): static
+    {
+        $this->createdAt = $createdAt;
 
         return $this;
     }
